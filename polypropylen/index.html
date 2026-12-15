@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polypropylen – Ordnung im Molekül</title>
+<style>
+:root{--bg:#000;--fg:#f3f3f1;--mid:#9a9a98;--dim:#5a5a58;--me:#ff6a13}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--fg);overflow:hidden;
+  font-family:"Helvetica Neue","Inter","Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1600px;height:900px;flex:none;overflow:hidden;background:#000;transform-origin:center center}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .7s ease}
+.scene>svg.full{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+.kicker{position:absolute;left:100px;top:70px;font-size:16px;letter-spacing:.24em;text-transform:uppercase;color:var(--mid)}
+.headline{position:absolute;left:100px;top:100px;margin:0;font-size:58px;font-weight:300;letter-spacing:-.012em;line-height:1.08;max-width:1300px}
+.bullets{position:absolute;list-style:none;margin:0;padding:0;font-size:27px;line-height:1.34;color:#dcdcda;font-weight:300}
+.bullets li{position:relative;padding-left:30px;margin:0 0 26px}
+.bullets li::before{content:"";position:absolute;left:0;top:.66em;width:15px;height:1.5px;background:#bdbdbb}
+.me{color:var(--me)}
+.small{font-size:17px;color:var(--mid);letter-spacing:.02em}
+.hint{position:absolute;right:100px;top:70px;font-size:16px;color:var(--mid);letter-spacing:.04em;text-align:right}
+.tag{display:inline-block;border:1px solid #444;border-radius:999px;padding:6px 16px;font-size:16px;color:#bdbdbb;letter-spacing:.03em}
+svg text{font-family:"Helvetica Neue","Inter","Segoe UI",Roboto,Arial,sans-serif}
+button.ctl{background:transparent;color:var(--fg);border:1px solid #555;border-radius:999px;padding:10px 22px;
+  font:inherit;font-size:18px;cursor:pointer;letter-spacing:.02em;transition:border-color .2s,background .2s,color .2s}
+button.ctl:hover{border-color:#cfcfcd}
+button.ctl.on{background:var(--fg);color:#000;border-color:var(--fg)}
+button.ctl:disabled{opacity:.3;cursor:default}
+.ctlrow{position:absolute;display:flex;gap:14px;align-items:center}
+/* HUD */
+#hud{position:absolute;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 6px;z-index:50;font-size:14px;color:#777}
+#hud button{background:none;border:none;color:#808080;font:inherit;font-size:14px;cursor:pointer;padding:6px 10px;letter-spacing:.04em}
+#hud button:hover{color:#eee}
+#hud button.on{color:#eee}
+#prog{position:absolute;left:0;bottom:0;height:3px;background:#2a2a2a;width:100%;z-index:51}
+#progbar{height:100%;width:0;background:#e9e9e7;transition:width .5s ease}
+#counter{font-variant-numeric:tabular-nums;letter-spacing:.08em}
+/* Notes overlay (outside stage) */
+#notes{position:fixed;left:0;right:0;top:0;max-height:42vh;overflow:auto;background:rgba(18,18,18,.97);border-bottom:1px solid #333;
+  color:#ddd;font-size:18px;line-height:1.55;padding:22px 36px 30px;display:none;z-index:100}
+#notes.show{display:block}
+#notes h3{margin:0 0 8px;font-weight:400;color:#fff;font-size:18px;letter-spacing:.06em}
+#notes .click{color:#aaa;font-size:16px;margin-top:10px}
+/* Szene 1 */
+#s1title{position:absolute;left:100px;top:0;width:700px;height:900px;transition:opacity 1s ease,transform 1.6s cubic-bezier(.6,0,.3,1)}
+#s1title h1{position:absolute;left:0;top:250px;margin:0;font-size:132px;font-weight:200;letter-spacing:-.03em;line-height:1}
+#s1title .lead{position:absolute;left:4px;top:430px;width:620px;font-size:31px;font-weight:300;line-height:1.35;color:#dcdcda}
+#s1title .lead b{font-weight:400;color:#fff}
+.box3d{position:absolute;left:1130px;top:470px;width:0;height:0;perspective:1500px;transition:transform 1.7s cubic-bezier(.7,0,.3,1),opacity 1.4s ease}
+.spinner{position:absolute;transform-style:preserve-3d;animation:spin 46s linear infinite}
+@keyframes spin{from{transform:rotateX(-21deg) rotateY(0deg)}to{transform:rotateX(-21deg) rotateY(360deg)}}
+.face{position:absolute;border:1.5px solid rgba(255,255,255,.55);border-radius:12px;
+  background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.035) 60%,rgba(255,255,255,.08))}
+.lid{background:linear-gradient(155deg,rgba(255,255,255,.30),rgba(255,255,255,.10));border-color:rgba(255,255,255,.75)}
+#s1mat,#s1mol{position:absolute;left:0;top:0;width:1600px;height:900px;opacity:0;transform:scale(.25);transform-origin:800px 450px;
+  transition:transform 1.8s cubic-bezier(.6,0,.3,1),opacity 1.2s ease;pointer-events:none}
+#s1mol{transform:scale(.55)}
+#s1scale{position:absolute;left:100px;bottom:70px;font-size:16px;color:var(--mid);letter-spacing:.12em;text-transform:uppercase;transition:opacity .5s}
+#s1.z1 #s1title{opacity:0;transform:translateX(-60px)}
+#s1.z1 .box3d{transform:scale(7);opacity:0}
+#s1.z1 #s1mat{opacity:1;transform:scale(1)}
+#s1.z2 #s1mat{opacity:0;transform:scale(9)}
+#s1.z2 #s1mol{opacity:1;transform:scale(1)}
+/* Quiz */
+.qcol{position:absolute;top:262px;width:380px;text-align:center;background:none;border:1px solid transparent;border-radius:16px;color:var(--fg);
+  font:inherit;font-size:28px;font-weight:300;padding:10px 0;cursor:pointer;transition:border-color .3s}
+.qcol .sub{display:block;font-size:15px;color:var(--mid);letter-spacing:.14em;text-transform:uppercase;margin-top:4px;height:18px}
+.qcol.guess{border-color:#9a9a98}
+.qverd{position:absolute;top:690px;width:380px;text-align:center;font-size:21px;line-height:1.35;color:#dcdcda;opacity:0;transition:opacity .8s}
+#qanswer{position:absolute;left:100px;right:100px;top:785px;text-align:center;font-size:27px;font-weight:300;opacity:0;transition:opacity .9s}
+.show-op{opacity:1!important}
+/* Labor */
+#labname{position:absolute;left:100px;top:600px;width:1400px;text-align:center;font-size:30px;font-weight:300;transition:opacity .4s}
+#labname .d{display:block;font-size:20px;color:var(--mid);margin-top:8px}
+/* Reduced motion */
+.reduced *, .reduced *::before{transition:none!important;animation:none!important}
+.reduced .spinner{transform:rotateX(-21deg) rotateY(-32deg)}
+@media print{#hud,#prog,#notes{display:none}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- 1 · Titel / Zoom -->
+<section class="scene" id="s1" data-title="Vom Produkt ins Molekül">
+  <div class="kicker">Chemie · Q2 · Kunststoffe</div>
+  <div id="s1title">
+    <h1>Polypropylen</h1>
+    <div class="lead"><b>Leitfrage:</b> Wie entscheidet die Anordnung der <span class="me">Methylgruppen</span> darüber, welche Eigenschaften Polypropylen hat?</div>
+  </div>
+  <div class="box3d" id="box3d"><div class="spinner" id="spinner"></div></div>
+  <svg id="s1mat" viewBox="0 0 1600 900"></svg>
+  <svg id="s1mol" viewBox="0 0 1600 900"></svg>
+  <div id="s1scale">Maßstab · Dose · Zentimeter</div>
+  <div class="hint" id="s1hint">Leertaste / → : ins Material zoomen</div>
+</section>
+
+<!-- 2 · Propen → PP -->
+<section class="scene" id="s2" data-title="Propen und PP-Struktur">
+  <div class="kicker">01 · Baustein</div>
+  <h2 class="headline">Aus Propen wird Polypropylen</h2>
+  <svg class="full" viewBox="0 0 1600 900" id="s2svg"></svg>
+  <ul class="bullets" style="left:1130px;top:330px;width:400px">
+    <li>Monomer: Propen, C₃H₆</li>
+    <li>Polymer: (C₃H₆)ₙ – ein Polyolefin aus C und H</li>
+    <li>Jede Wiederholeinheit trägt eine <span class="me">CH₃</span>-Gruppe</li>
+  </ul>
+</section>
+
+<!-- 3 · Ziegler–Natta -->
+<section class="scene" id="s3" data-title="Ziegler–Natta-Katalysatoren">
+  <div class="kicker">02 · Herstellung</div>
+  <h2 class="headline">Der Katalysator baut mit</h2>
+  <svg class="full" viewBox="0 0 1600 900" id="s3svg"></svg>
+  <ul class="bullets" style="left:960px;top:300px;width:560px">
+    <li>Ziegler–Natta: Titanchlorid + Aluminiumalkyl, z.&nbsp;B. TiCl₃ / Al(C₂H₅)₃</li>
+    <li>Propen bindet ans Ti und schiebt sich in die Ti–C-Bindung</li>
+    <li>Die Umgebung am Ti lenkt die Orientierung jedes Bausteins</li>
+  </ul>
+  <div class="small" style="position:absolute;left:960px;top:720px;width:560px;line-height:1.5">Koordinative Polymerisation – kein radikalischer Mechanismus.<br>Nobelpreis für Chemie 1963: Karl Ziegler &amp; Giulio Natta</div>
+</section>
+
+<!-- 4 · Kettenwachstum -->
+<section class="scene" id="s4" data-title="Animation: Kettenwachstum">
+  <div class="kicker">03 · Animation · Kettenwachstum</div>
+  <h2 class="headline">Baustein für Baustein</h2>
+  <div style="position:absolute;left:100px;top:180px"><span class="tag">Vereinfachtes Modell der koordinativen Polymerisation (Insertion)</span></div>
+  <svg class="full" viewBox="0 0 1600 900"><g id="growG"></g></svg>
+  <div id="gcap" style="position:absolute;left:100px;top:700px;width:1100px;font-size:28px;font-weight:300"></div>
+  <div class="ctlrow" style="left:100px;top:770px">
+    <button class="ctl" id="gStart">Start</button>
+    <button class="ctl" id="gPause">Pause</button>
+    <button class="ctl" id="gStep">Einzelschritt</button>
+    <button class="ctl" id="gReset">Neustart</button>
+    <span id="gcount" class="small" style="margin-left:14px;font-size:18px">Einbau 0 / 3</span>
+  </div>
+  <div class="hint">Leertaste: Start / Pause · E: Einzelschritt · R: Neustart</div>
+</section>
+
+<!-- 5 · Taktizität -->
+<section class="scene" id="s5" data-title="Taktizität">
+  <div class="kicker">04 · Räumlicher Bau</div>
+  <h2 class="headline">Oben oder unten?</h2>
+  <svg class="full" viewBox="0 0 1600 900" id="s5svg"></svg>
+  <ul class="bullets" style="left:1080px;top:290px;width:440px">
+    <li>Jedes zweite C-Atom der Kette ist ein Stereozentrum</li>
+    <li>Entscheidend ist die Lage benachbarter <span class="me">CH₃</span>-Gruppen zueinander</li>
+    <li>Taktizität = Regelmäßigkeit dieser Abfolge (IUPAC)</li>
+  </ul>
+</section>
+
+<!-- 6 · Taktizitäts-Labor -->
+<section class="scene" id="s6" data-title="Animation: Taktizitäts-Labor">
+  <div class="kicker">05 · Animation · Taktizitäts-Labor</div>
+  <h2 class="headline">Taktizitäts-Labor</h2>
+  <div class="ctlrow" style="left:100px;top:190px">
+    <button class="ctl on" data-t="iso">isotaktisch</button>
+    <button class="ctl" data-t="syn">syndiotaktisch</button>
+    <button class="ctl" data-t="ata">ataktisch</button>
+    <span style="width:30px"></span>
+    <button class="ctl" id="labPack">Ketten zusammenfahren</button>
+  </div>
+  <svg class="full" viewBox="0 0 1600 900"><g id="labG"></g></svg>
+  <div id="labname"></div>
+  <div class="small" id="labnote" style="position:absolute;left:100px;bottom:70px;width:1400px">Schema, nicht maßstäblich · Blick von der Seite auf die Zickzack-Ebene der Hauptkette · <span class="me">CH₃</span> oberhalb bzw. unterhalb der Ebene</div>
+  <div class="hint">1 / 2 / 3: Anordnung wählen · Leertaste: Ketten zusammen / auseinander</div>
+</section>
+
+<!-- 7 · Quiz -->
+<section class="scene" id="s7" data-title="Live-Quiz">
+  <div class="kicker">06 · Live-Quiz</div>
+  <h2 class="headline" style="font-size:52px">Welche Anordnung erleichtert die Bildung kristalliner Bereiche?</h2>
+  <button class="qcol" data-q="0" style="left:110px">isotaktisch<span class="sub"></span></button>
+  <button class="qcol" data-q="1" style="left:610px">syndiotaktisch<span class="sub"></span></button>
+  <button class="qcol" data-q="2" style="left:1110px">ataktisch<span class="sub"></span></button>
+  <svg class="full" viewBox="0 0 1600 900" style="pointer-events:none"><g id="quizG"></g></svg>
+  <div class="qverd" id="qv0" style="left:110px">dicht aneinander&shy;gelagert<br><span class="small">kristalline Bereiche möglich</span></div>
+  <div class="qverd" id="qv1" style="left:610px">dicht aneinander&shy;gelagert<br><span class="small">kristalline Bereiche möglich</span></div>
+  <div class="qverd" id="qv2" style="left:1110px">sperrig, ungleiche Abstände<br><span class="small">bleibt überwiegend amorph</span></div>
+  <div id="qanswer">Regelmäßige Anordnung – iso- <i>oder</i> syndiotaktisch. Technisch genutzt wird vor allem isotaktisches PP.</div>
+  <div class="ctlrow" style="right:100px;top:190px">
+    <button class="ctl" id="qReveal">Auflösen</button>
+    <button class="ctl" id="qReset">Zurücksetzen</button>
+  </div>
+  <div class="hint">Klick auf Spalte: Tipp der Klasse · Leertaste: auflösen · R: zurück</div>
+</section>
+
+<!-- 8 · Teilkristalliner Thermoplast -->
+<section class="scene" id="s8" data-title="Struktur und Eigenschaften">
+  <div class="kicker">07 · Struktur → Eigenschaften</div>
+  <h2 class="headline">Teilkristallin – und schmelzbar</h2>
+  <svg class="full" viewBox="0 0 1600 900"><g id="thG"></g></svg>
+  <div id="thstate" class="small" style="position:absolute;left:100px;top:790px;font-size:19px;letter-spacing:.12em;text-transform:uppercase">fest · teilkristallin</div>
+  <ul class="bullets" style="left:1010px;top:300px;width:520px">
+    <li>Isotaktisches PP ist teilkristallin: geordnete Bereiche neben ungeordneten</li>
+    <li>Thermoplast: schmilzt beim Erwärmen (iPP etwa 160–165&nbsp;°C) und erstarrt wieder – keine Vernetzung</li>
+    <li>Dichte ≈ 0,9 g/cm³: leichter als Wasser</li>
+  </ul>
+  <div class="hint">Leertaste: erwärmen / abkühlen</div>
+</section>
+
+<!-- 9 · Anwendungen -->
+<section class="scene" id="s9" data-title="Anwendungen">
+  <div class="kicker">08 · Anwendungen</div>
+  <h2 class="headline">Von der Struktur zum Produkt</h2>
+  <svg class="full" viewBox="0 0 1600 900" id="s9svg"></svg>
+</section>
+
+<!-- 10 · Recycling -->
+<section class="scene" id="s10" data-title="Recycling">
+  <div class="kicker">09 · Recycling</div>
+  <h2 class="headline">Recycelbar ist nicht recycelt</h2>
+  <svg class="full" viewBox="0 0 1600 900" id="s10svg"></svg>
+  <ul class="bullets" style="left:1060px;top:300px;width:470px">
+    <li>Technisch: Thermoplast → umschmelzbar, mechanisch recycelbar (Code 5)</li>
+    <li>Praxis: Verluste durch Verbunde, Farben, Verschmutzung, Sortierung; Kettenabbau beim Umschmelzen</li>
+    <li>Weltweit wurde 2019 nur ein kleiner Teil aller Kunststoffabfälle recycelt (OECD)</li>
+  </ul>
+</section>
+
+<!-- 11 · Antwort -->
+<section class="scene" id="s11" data-title="Antwort auf die Leitfrage">
+  <div class="kicker">10 · Antwort auf die Leitfrage</div>
+  <h2 class="headline">Ordnung entscheidet</h2>
+  <svg class="full" viewBox="0 0 1600 900" id="s11svg"></svg>
+</section>
+
+<!-- 12 · Quellen -->
+<section class="scene" id="s12" data-title="Quellen">
+  <div class="kicker">Quellen</div>
+  <h2 class="headline">Quellen</h2>
+  <ol style="position:absolute;left:100px;top:210px;width:1400px;margin:0;padding-left:28px;font-size:20px;line-height:1.5;color:#cfcfcd;font-weight:300">
+    <li style="margin-bottom:14px">IUPAC: Compendium of Chemical Terminology („Gold Book“), Eintrag „tacticity“. <span class="small">https://goldbook.iupac.org/terms/view/T06244</span></li>
+    <li style="margin-bottom:14px">G. Natta: „From the stereospecific polymerization to the asymmetric autocatalytic synthesis of macromolecules“, Nobelvortrag, 12.12.1963. <span class="small">https://www.nobelprize.org/uploads/2018/06/natta-lecture.pdf</span></li>
+    <li style="margin-bottom:14px">K. Ziegler: „Consequences and development of an invention“, Nobelvortrag, 12.12.1963. <span class="small">https://www.nobelprize.org/uploads/2018/06/ziegler-lecture.pdf</span></li>
+    <li style="margin-bottom:14px">The Nobel Prize in Chemistry 1963 (Ziegler, Natta). <span class="small">https://www.nobelprize.org/prizes/chemistry/1963/summary/</span></li>
+    <li style="margin-bottom:14px">P. Cossee: Ziegler–Natta catalysis I. Mechanism of polymerization of α-olefins with Ziegler–Natta catalysts. J. Catal. 3 (1964) 80–88. <span class="small">(Insertionsmodell)</span></li>
+    <li style="margin-bottom:14px">C. Maier, T. Calafut: Polypropylene – The Definitive User’s Guide and Databook. Plastics Design Library, 1998. <span class="small">(Schmelzbereich, Dichte, Anwendungen)</span></li>
+    <li style="margin-bottom:14px">OECD (2022): Global Plastics Outlook – Economic Drivers, Environmental Impacts and Policy Options. <span class="small">https://doi.org/10.1787/de747aef-en</span></li>
+  </ol>
+  <div class="small" style="position:absolute;left:100px;bottom:70px;width:1400px">Alle Molekül- und Packungsbilder sind Schemata, nicht maßstäblich. Die Animationen zeigen keine Messwerte.</div>
+</section>
+
+<div id="hud">
+  <div>
+    <button id="bFull" title="Vollbild (F)">Vollbild</button>
+    <button id="bNotes" title="Sprechernotizen (N)">Notizen</button>
+    <button id="bPres" title="Notizen in eigenem Fenster (P)">Referentenfenster</button>
+    <button id="bMotion" title="Bewegung reduzieren (M)">Bewegung: normal</button>
+  </div>
+  <div><span id="sTitle"></span>&nbsp;&nbsp;&nbsp;<span id="counter">01 / 12</span></div>
+</div>
+<div id="prog"><div id="progbar"></div></div>
+</div></div>
+<aside id="notes"></aside>
+
+<script>
+"use strict";
+/* ---------- Grundlagen ---------- */
+const ME = '#ff6a13', INK = '#ecece9', GREY = '#8d8d8b';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp = (a,b,t)=>a+(b-a)*t;
+const lerp2 = (p,q,t)=>[lerp(p[0],q[0],t),lerp(p[1],q[1],t)];
+const eio = t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const eout = t=>1-Math.pow(1-t,3);
+const seg = (t,a,b)=>clamp((t-a)/(b-a),0,1);
+const f1 = v=>Math.round(v*10)/10;
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+const S = {idx:0, reduced:false};
+const scenes = $$('.scene');
+const mods = {};
+
+/* Tween-System (läuft nur, solange sich etwas bewegt: kein Dauerflackern) */
+const TW = new Set();
+class Tw{
+  constructor(v){this.v=v;this.a=v;this.b=v;this.t0=0;this.d=0;}
+  to(b,d=600,delay=0){const now=performance.now();this.a=this.v;this.b=b;
+    if(S.reduced){this.v=b;this.a=b;this.t0=now;this.d=0;}else{this.t0=now+delay;this.d=d;}
+    TW.add(this);wake();return this;}
+  set(v){this.v=this.a=this.b=v;TW.delete(this);return this;}
+  step(now){if(now<this.t0)return true;const p=this.d<=0?1:Math.min(1,(now-this.t0)/this.d);
+    this.v=this.a+(this.b-this.a)*eio(p);if(p>=1){this.v=this.b;return false;}return true;}
+  get target(){return this.b;}
+}
+let rafOn=false,last=0;
+function wake(){if(!rafOn){rafOn=true;last=performance.now();requestAnimationFrame(loop);}}
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;let busy=false;
+  for(const t of TW){if(t.step(now))busy=true;else TW.delete(t);}
+  const m=curMod();
+  if(m&&m.tick&&m.tick(dt))busy=true;
+  if(m&&m.render)m.render();
+  if(busy)requestAnimationFrame(loop);else rafOn=false;
+}
+function curMod(){return mods[scenes[S.idx].id];}
+
+/* SVG-Helfer */
+function line(x1,y1,x2,y2,c=INK,w=3,extra=''){return `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;}
+function txt(x,y,s,o={}){return `<text x="${f1(x)}" y="${f1(y)}" fill="${o.c||INK}" font-size="${o.fs||24}" text-anchor="${o.a||'middle'}" font-weight="${o.fw||300}" ${o.extra||''}>${s}</text>`;}
+function label(x,y,s,c=INK,fs=24,r=27){return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="#000"/>`+txt(x,y+fs*.34,s,{c,fs,fw:400});}
+function wedge(x1,y1,x2,y2,w,c=ME){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L*w/2,ny=dx/L*w/2;
+  return `<polygon points="${f1(x1)},${f1(y1)} ${f1(x2+nx)},${f1(y2+ny)} ${f1(x2-nx)},${f1(y2-ny)}" fill="${c}"/>`;}
+function hashw(x1,y1,x2,y2,w,c=ME){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=-dy/L,uy=dx/L;let s='';
+  for(let k=1;k<=7;k++){const f=k/7,x=x1+dx*f,y=y1+dy*f,h=w/2*f;s+=line(x-ux*h,y-uy*h,x+ux*h,y+uy*h,c,2);}return s;}
+
+/* Kette in Seitenansicht (Labor, Quiz, Antwort): theta 0 = CH3 oben, PI = unten; Drehung führt nach vorn */
+function chainSVG(o){
+  const nA=o.th.length*2, pts=[];
+  for(let i=0;i<nA;i++){pts.push([o.x0+i*o.dx,o.y+(i%2?o.amp:-o.amp)+(o.wob?o.wob[i]*(o.wf||0):0)]);}
+  let back='',front='';
+  const bb=`<polyline points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="none" stroke="${INK}" stroke-width="${o.sw||3}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  for(let j=0;j<o.th.length;j++){
+    const [x,y]=pts[2*j+1],th=o.th[j],dep=Math.sin(th),ey=y-o.L*Math.cos(th),rr=o.r*(1+.3*dep);
+    const g=line(x,y,x,ey,ME,o.sw?o.sw*.8:2.6)+`<circle cx="${f1(x)}" cy="${f1(ey)}" r="${f1(rr)}" fill="${ME}" ${dep<-.05?'opacity=".6"':''}/>`;
+    if(dep<-.05)back+=g;else front+=g;
+  }
+  return `<g opacity="${o.op==null?1:o.op}">${back}${bb}${front}</g>`;
+}
+const isUp = th=>Math.cos(th)>0;
+/* minimal nötiger Abstand zweier Ketten (oben/unten) im Schema */
+function gapNeeded(top,bot,c){
+  let g=2*c.amp+18;
+  const dn=[],up=[];
+  top.th.forEach((t,j)=>{if(!isUp(t))dn.push(c.x0+(2*j+1)*c.dx+(top.xo||0));});
+  bot.th.forEach((t,j)=>{if(isUp(t))up.push(c.x0+(2*j+1)*c.dx+(bot.xo||0));});
+  if(dn.length||up.length)g=Math.max(g,c.amp+c.L+c.r+8);
+  for(const a of dn)for(const b of up)if(Math.abs(a-b)<2*c.r+6){g=Math.max(g,2*(c.L+c.r)+8);}
+  return g+(top.wob||bot.wob?c.wobA*2:0);
+}
+function stackYs(chains,c,cy){
+  const gaps=[];for(let i=0;i<chains.length-1;i++)gaps.push(gapNeeded(chains[i],chains[i+1],c));
+  const tot=gaps.reduce((a,b)=>a+b,0);const ys=[cy-tot/2];gaps.forEach(g=>ys.push(ys[ys.length-1]+g));return ys;
+}
+const PI=Math.PI;
+function pattern(kind,n,seed){
+  if(kind==='iso')return Array(n).fill(0);
+  if(kind==='syn')return Array.from({length:n},(_,j)=>j%2?PI:0);
+  const R=rng(seed);let a=Array.from({length:n},()=>R()<.5?0:PI);
+  // sicherstellen, dass "zufällig" auch sichtbar unregelmäßig ist
+  if(a.every(v=>v===a[0]))a[1]=PI-a[1];return a;
+}
+function wobArr(n,seed){const R=rng(seed);let v=0;return Array.from({length:n},()=>{v=clamp(v+(R()-.5)*1.1,-1,1);return v;});}
+
+/* Gefüge: Lamellen (gefaltete Ketten) + amorphe Knäuel; fest/geschmolzen */
+function makeMorph(seed,box,lams){
+  const R=rng(seed),chains=[];
+  function walk(x,y,n,step,ang){const p=[];for(let i=0;i<n;i++){ang+=(R()-.5)*1.5;x+=Math.cos(ang)*step;y+=Math.sin(ang)*step;
+      if(x<box[0]||x>box[2]||y<box[1]||y>box[3]){ang+=PI;x=clamp(x,box[0],box[2]);y=clamp(y,box[1],box[3]);}p.push([x,y]);}return p;}
+  for(const L of lams){
+    const pts=[];const {cx,cy,a,k,len,sp}=L,ca=Math.cos(a),sa=Math.sin(a);
+    const tr=(u,v)=>[cx+u*ca-v*sa,cy+u*sa+v*ca];
+    for(let s=0;s<k;s++){const u=(s-(k-1)/2)*sp,dir=s%2?-1:1;
+      for(let q=0;q<6;q++){const v=dir*(-len/2+len*q/5);pts.push(tr(u,v));}
+      if(s<k-1)pts.push(tr(u+sp/2,dir*(len/2+7)));}
+    const head=walk(pts[0][0],pts[0][1],7,16,a+PI).reverse(),tail=walk(pts[pts.length-1][0],pts[pts.length-1][1],7,16,a);
+    const solid=[...head,...pts,...tail];
+    const melt=walk(cx+(R()-.5)*90,cy+(R()-.5)*90,solid.length,17,R()*6.28);
+    chains.push({solid,melt,ph:R(),cr:true});
+  }
+  for(let i=0;i<L_AM;i++){
+    const sx=lerp(box[0],box[2],R()),sy=lerp(box[1],box[3],R());
+    const solid=walk(sx,sy,26,17,R()*6.28),melt=walk(sx+(R()-.5)*60,sy+(R()-.5)*60,26,17,R()*6.28);
+    chains.push({solid,melt,ph:R(),cr:false});
+  }
+  return chains;
+}
+let L_AM=10;
+function morphSVG(chains,h,opt={}){
+  let s='';
+  for(const c of chains){
+    const k=eio(clamp(h*1.5-c.ph*.5,0,1));
+    const pts=c.solid.map((p,i)=>lerp2(p,c.melt[i],k));
+    s+=`<polyline points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="none" stroke="${c.cr?INK:'#9b9b99'}" stroke-width="${opt.w||1.8}" stroke-linejoin="round" stroke-linecap="round" opacity="${c.cr?lerp(1,.7,k):.75}"/>`;
+  }
+  return s;
+}
+
+/* ---------- Szene 1: Dose, Zoom ---------- */
+(function(){
+  const sp=$('#spinner'),W=380,H=210,D=270,lw=W+18,ld=D+18;
+  const faces=[
+    [W,H,`translate(${-W/2}px,${-H/2}px) translateZ(${D/2}px)`,'front'],
+    [W,H,`translate(${-W/2}px,${-H/2}px) rotateY(180deg) translateZ(${D/2}px)`,''],
+    [D,H,`translate(${-D/2}px,${-H/2}px) rotateY(90deg) translateZ(${W/2}px)`,''],
+    [D,H,`translate(${-D/2}px,${-H/2}px) rotateY(-90deg) translateZ(${W/2}px)`,''],
+    [W,D,`translate(${-W/2}px,${-D/2}px) rotateX(-90deg) translateZ(${H/2}px)`,''],
+    [lw,ld,`translate(${-lw/2}px,${-ld/2}px) translateY(${-H/2-22}px) rotateX(90deg)`,'lid'],
+    [lw,26,`translate(${-lw/2}px,-13px) translateY(${-H/2-9}px) translateZ(${ld/2}px)`,'lid'],
+    [lw,26,`translate(${-lw/2}px,-13px) translateY(${-H/2-9}px) rotateY(180deg) translateZ(${ld/2}px)`,'lid'],
+    [ld,26,`translate(${-ld/2}px,-13px) translateY(${-H/2-9}px) rotateY(90deg) translateZ(${lw/2}px)`,'lid'],
+    [ld,26,`translate(${-ld/2}px,-13px) translateY(${-H/2-9}px) rotateY(-90deg) translateZ(${lw/2}px)`,'lid'],
+  ];
+  for(const [w,h,t,k] of faces){const f=document.createElement('div');f.className='face'+(k==='lid'?' lid':'');
+    f.style.width=w+'px';f.style.height=h+'px';f.style.transform=t;
+    if(k==='front')f.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><g transform="translate(${w/2},${h/2+6})" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M-34,26 L0,-32 L34,26 Z"/><path d="M-6,-40 L0,-32 L-10,-28" /><path d="M42,20 L34,26 L38,34"/><path d="M-42,34 L-34,26 L-30,36"/></g>
+      <text x="${w/2}" y="${h/2+20}" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="26">5</text>
+      <text x="${w/2}" y="${h/2+64}" text-anchor="middle" fill="rgba(255,255,255,.75)" font-size="20" letter-spacing="4">PP</text></svg>`;
+    sp.appendChild(f);}
+  // Gefüge
+  L_AM=16;
+  const mat=makeMorph(7,[40,60,1560,860],[
+    {cx:800,cy:450,a:.2,k:9,len:170,sp:15},{cx:420,cy:300,a:-.6,k:7,len:150,sp:15},{cx:1180,cy:290,a:.9,k:8,len:150,sp:15},
+    {cx:360,cy:650,a:1.2,k:7,len:140,sp:15},{cx:1200,cy:640,a:-.3,k:8,len:160,sp:15},{cx:800,cy:150,a:1.6,k:6,len:120,sp:15},{cx:780,cy:770,a:-1.3,k:6,len:120,sp:15}]);
+  $('#s1mat').innerHTML=morphSVG(mat,0,{w:1.6});
+  // Molekül (isotaktisch, Keilstrich: CH3 vor der Ebene)
+  let m='';const n=14,dx=72,x0=800-dx*(n-1)/2,y=410,amp=36;const P=i=>[x0+i*dx,y+(i%2?amp:-amp)];
+  m+=line(x0-60,y+10,P(0)[0],P(0)[1],'#555',3);
+  for(let i=0;i<n-1;i++){const a=P(i),b=P(i+1);m+=line(a[0],a[1],b[0],b[1],INK,3.2);}
+  m+=line(P(n-1)[0],P(n-1)[1],P(n-1)[0]+60,P(n-1)[1]-10,'#555',3);
+  for(let i=1;i<n;i+=2){const a=P(i);m+=wedge(a[0],a[1],a[0],a[1]+78,13);}
+  m+=txt(P(7)[0],P(7)[1]+112,'CH₃',{c:ME,fs:24,fw:400});
+  m+=txt(800,610,'Ausschnitt einer PP-Kette: jedes zweite C-Atom trägt eine Methylgruppe',{c:'#cfcfcd',fs:26});
+  m+=txt(800,700,'Wie entscheidet die Anordnung der <tspan fill="'+ME+'">Methylgruppen</tspan> über die Eigenschaften?',{c:INK,fs:36,fw:300});
+  $('#s1mol').innerHTML=m;
+  const el=$('#s1'),sc=$('#s1scale');let z=0,tm=null;
+  function zoom(){if(z)return false;z=1;el.classList.add('z1');sc.textContent='Maßstab · Gefüge · schematisch';
+    $('#s1hint').textContent='→ : nächste Szene · ← : zurück zur Dose';
+    tm=setTimeout(()=>{el.classList.add('z2');sc.textContent='Maßstab · Makromolekül · Nanometer';z=2;},S.reduced?0:1900);return true;}
+  function unzoom(){if(!z)return false;clearTimeout(tm);z=0;el.classList.remove('z1','z2');sc.textContent='Maßstab · Dose · Zentimeter';$('#s1hint').textContent='Leertaste / → : ins Material zoomen';return true;}
+  mods.s1={space:zoom,next:zoom,prev:unzoom,key(k){if(k==='r'||k==='R')unzoom();}};
+})();
+
+/* ---------- Szene 2: Propen → PP ---------- */
+(function(){
+  let s='';
+  // Propen
+  s+=line(240,462,370,462,INK,3)+line(240,478,370,478,INK,3);
+  s+=line(240,470,185,412,INK,2.5)+line(240,470,185,528,INK,2.5)+line(370,470,405,408,INK,2.5);
+  s+=line(370,470,432,540,ME,3);
+  s+=label(185,404,'H',GREY,24,20)+label(185,536,'H',GREY,24,20)+label(408,400,'H',GREY,24,20);
+  s+=label(240,470,'C')+label(370,470,'C')+label(462,566,'CH₃',ME,26,34);
+  s+=txt(305,672,'Propen',{fs:28})+txt(305,708,'H₂C=CH–CH₃',{c:GREY,fs:20});
+  // Pfeil
+  s+=line(530,470,660,470,INK,2)+`<path d="M648,460 L664,470 L648,480" fill="none" stroke="${INK}" stroke-width="2"/>`;
+  s+=txt(595,450,'n',{fs:24,c:INK})+txt(595,505,'Katalysator',{fs:17,c:GREY});
+  // PP-Wiederholeinheit
+  s+=line(712,470,790,470,INK,3)+line(790,470,920,470,INK,3)+line(920,470,998,470,INK,3);
+  s+=line(790,470,790,410,INK,2.5)+line(790,470,790,530,INK,2.5)+line(920,470,920,410,INK,2.5)+line(920,470,920,524,ME,3);
+  s+=label(790,402,'H',GREY,24,20)+label(790,540,'H',GREY,24,20)+label(920,402,'H',GREY,24,20);
+  s+=label(790,470,'C')+label(920,470,'C')+label(920,556,'CH₃',ME,26,34);
+  s+=`<path d="M752,370 L736,370 L736,600 L752,600 M958,370 L974,370 L974,600 L958,600" fill="none" stroke="${INK}" stroke-width="2"/>`;
+  s+=txt(988,618,'n',{fs:24,a:'start'});
+  s+=txt(855,672,'Polypropylen (PP)',{fs:28})+txt(855,708,'[–CH₂–CH(CH₃)–]ₙ',{c:GREY,fs:20});
+  $('#s2svg').innerHTML=s;
+})();
+
+/* ---------- Szene 3: Katalysator ---------- */
+(function(){
+  let s='<defs><radialGradient id="ti" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#f0f0ee"/><stop offset="1" stop-color="#6c6c6a"/></radialGradient><radialGradient id="cl" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#5a5a58"/><stop offset="1" stop-color="#1c1c1b"/></radialGradient></defs>';
+  // Kristalloberfläche (schematisch)
+  for(let r=0;r<2;r++)for(let i=0;i<10;i++){const x=150+i*64+(r?32:0),y=690+r*54;s+=`<circle cx="${x}" cy="${y}" r="27" fill="url(#cl)" stroke="#777" stroke-width="1"/>`;}
+  s+=txt(470,800,'TiCl₃-Oberfläche (schematisch)',{c:GREY,fs:18});
+  // aktives Ti
+  s+=line(470,560,470,660,'#888',2.5)+line(470,560,400,650,'#888',2.5)+line(470,560,545,650,'#888',2.5);
+  s+=line(470,560,360,470,INK,3)+line(360,470,260,500,INK,3)+line(260,500,170,440,'#666',3,'stroke-dasharray="6 7"');
+  s+=`<circle cx="470" cy="560" r="44" fill="url(#ti)"/>`+txt(470,570,'Ti',{c:'#111',fs:28,fw:500});
+  s+=label(360,470,'CH₂',INK,22,28)+txt(250,545,'wachsende Kette',{c:GREY,fs:18});
+  // freie Koordinationsstelle
+  s+=`<circle cx="585" cy="455" r="28" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="5 6"/>`+line(500,530,563,474,'#777',2,'stroke-dasharray="4 6"');
+  s+=txt(640,420,'freie Koordinations&#173;stelle',{c:'#cfcfcd',fs:19,a:'start'});
+  // Cokatalysator
+  s+=txt(250,300,'Al(C₂H₅)₃',{fs:30,fw:300})+txt(250,334,'Cokatalysator',{c:GREY,fs:18});
+  s+=`<path d="M330,320 Q500,330 470,500" fill="none" stroke="#888" stroke-width="1.6" stroke-dasharray="3 6"/><path d="M462,488 L470,504 L478,488" fill="none" stroke="#888" stroke-width="1.6"/>`;
+  s+=txt(500,300,'erzeugt die Ti–C-Bindung',{c:GREY,fs:18,a:'start'});
+  $('#s3svg').innerHTML=s;
+})();
+
+/* ---------- Szene 4: Kettenwachstum (echte Interpolation) ---------- */
+(function(){
+  const G={n:0,t:0,playing:false,stepOnly:false},N0=2,MAX=3,DUR=4.6,TI=[1300,480];
+  const P=k=>[1200-100*k,k%2===0?420:480];
+  const Q={c1:[1290,300],c2:[1190,292],me:[1132,226]},F={c1:P(0),c2:P(1),me:[1100,565]};
+  const Sx={c1:[1520,250],c2:[1420,242],me:[1362,176]};
+  const g=$('#growG'),cap=$('#gcap'),cnt=$('#gcount');
+  const defs=`<defs><radialGradient id="ti2" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#f0f0ee"/><stop offset="1" stop-color="#6c6c6a"/></radialGradient></defs>`;
+  function render(){
+    const {n,t}=G,a=seg(t,0,.34),b=seg(t,.34,.5),c=seg(t,.5,.84),d=seg(t,.84,1),ec=eio(c),m=2*(N0+n);
+    const old=[];for(let k=0;k<m;k++)old.push(lerp2(P(k),P(k+2),ec));
+    let bonds='',labs='',top='';
+    // Katalysator
+    bonds+=line(TI[0],TI[1],1398,420,'#777',2.5)+line(TI[0],TI[1],1418,505,'#777',2.5)+line(TI[0],TI[1],1380,585,'#777',2.5);
+    labs+=label(1410,414,'Cl',GREY,20,20)+label(1432,508,'Cl',GREY,20,20)+label(1392,596,'Cl',GREY,20,20);
+    // alte Kette
+    for(let k=0;k<m-1;k++)bonds+=line(old[k][0],old[k][1],old[k+1][0],old[k+1][1],INK,3);
+    const L=old[m-1],tl1=[L[0]-100,(m%2===0)?420:480],tl2=[L[0]-200,(m%2===0)?480:420];
+    bonds+=line(L[0],L[1],tl1[0],tl1[1],INK,3,'opacity=".4"')+line(tl1[0],tl1[1],tl2[0],tl2[1],INK,3,'opacity=".12"');
+    for(let k=1;k<m;k+=2){const p=old[k];bonds+=line(p[0],p[1],p[0],p[1]+85,ME,3);labs+=label(p[0],p[1]+85,'CH₃',ME,22,30);}
+    for(let k=0;k<m;k++)labs+=label(old[k][0],old[k][1],k%2?'CH':'CH₂',INK,22,28);
+    // Ti–C (bricht während der Insertion)
+    if(ec<1)bonds+=line(TI[0],TI[1],old[0][0],old[0][1],INK,3,`opacity="${f1(1-ec)}" ${c>0?'stroke-dasharray="7 7"':''}`);
+    // freie Stelle
+    const vac=n>=MAX?1:(t<.5?1-b:d);
+    top+=`<circle cx="1300" cy="372" r="22" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="5 6" opacity="${f1(vac)}"/>`;
+    // Propen
+    if(n<MAX){
+      const pos=k=>c>0?lerp2(Q[k],F[k],ec):lerp2(Sx[k],Q[k],eout(a));
+      const c1=pos('c1'),c2=pos('c2'),me=pos('me');
+      const op=t===0?.35:Math.min(1,.35+a*3);
+      let pb='';
+      const dx=c2[0]-c1[0],dy=c2[1]-c1[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,off=5*(1-ec);
+      pb+=line(c1[0]+nx*off,c1[1]+ny*off,c2[0]+nx*off,c2[1]+ny*off,INK,3);
+      pb+=line(c1[0]-nx*off,c1[1]-ny*off,c2[0]-nx*off,c2[1]-ny*off,INK,3,`opacity="${f1(1-ec)}"`);
+      pb+=line(c2[0],c2[1],me[0],me[1],ME,3);
+      // pi-Komplex
+      const pc=b*(1-ec);if(pc>0){const mid=lerp2(c1,c2,.5);pb+=line(TI[0],TI[1],mid[0],mid[1],'#bbb',2,`stroke-dasharray="3 6" opacity="${f1(pc)}"`);}
+      // neue Bindungen
+      if(ec>0){const o0=old[0],e1=lerp2(c2,o0,ec),e2=lerp2(TI,c1,ec);
+        pb+=line(c2[0],c2[1],e1[0],e1[1],'#fff',9,`opacity="${f1(.25*Math.sin(PI*ec))}"`)+line(c2[0],c2[1],e1[0],e1[1],INK,3);
+        pb+=line(TI[0],TI[1],e2[0],e2[1],INK,3);}
+      bonds+=`<g opacity="${f1(op)}">${pb}</g>`;
+      labs+=`<g opacity="${f1(op)}">${label(c1[0],c1[1],ec>.5?'CH₂':'H₂C',INK,22,28)}${label(c2[0],c2[1],'CH',INK,22,28)}${label(me[0],me[1],'CH₃',ME,22,30)}</g>`;
+    }
+    // neue Wiederholeinheit markieren
+    const hl=t>=.84?d:(n>0&&!G.playing&&t===0?1:(n>0&&t<.12?1-t/.12:0));
+    if(hl>0){const x1=1040,x2=1260;top+=`<g opacity="${f1(hl)}"><path d="M${x1},622 L${x1},636 L${x2},636 L${x2},622" fill="none" stroke="#bbb" stroke-width="1.6"/>`+
+      txt(1150,668,`+ –CH₂–CH(<tspan fill="${ME}">CH₃</tspan>)–`,{fs:22,c:'#dcdcda'})+'</g>';}
+    // Ti oben
+    top+=`<circle cx="${TI[0]}" cy="${TI[1]}" r="40" fill="url(#ti2)"/>`+txt(TI[0],TI[1]+10,'Ti',{c:'#111',fs:27,fw:500});
+    g.innerHTML=defs+bonds+labs+top;
+    // Beschriftung
+    let s;
+    if(n>=MAX)s='Dreimal eingebaut: Die Kette wächst immer am Ti-Ende.';
+    else if(t===0&&!G.playing)s=n===0?'Bereit: aktives Kettenende am Titan, ein Propen wartet.':'Pause – nächster Einbau bereit.';
+    else if(t<.34)s='① Propen nähert sich dem Katalysator';
+    else if(t<.5)s='② Koordination: die C=C-Bindung lagert sich an die freie Stelle am Ti';
+    else if(t<.84)s='③ Insertion: C=C wird zur Einfachbindung, eine neue C–C-Bindung entsteht';
+    else s='④ Die Kette ist um –CH₂–CH(CH₃)– gewachsen';
+    if(G.playing===false&&t>0)s='⏸ '+s;
+    cap.textContent=s;cnt.textContent=`Einbau ${n} / ${MAX}`;
+    $('#gPause').classList.toggle('on',!G.playing&&t>0);$('#gStart').classList.toggle('on',G.playing&&!G.stepOnly);
+    $('#gStart').disabled=$('#gStep').disabled=n>=MAX;
+  }
+  function tick(dt){if(!G.playing)return false;G.t+=dt/DUR;
+    if(G.t>=1){G.t=0;G.n++;if(G.stepOnly||G.n>=MAX)G.playing=false;}return G.playing;}
+  function start(){if(G.n>=MAX)return;if(S.reduced){G.n=MAX;G.t=0;G.playing=false;render();return;}G.playing=true;G.stepOnly=false;wake();}
+  function pause(){G.playing=false;render();}
+  function step(){if(G.n>=MAX)return;if(S.reduced){G.n++;G.t=0;render();return;}G.playing=true;G.stepOnly=true;wake();}
+  function reset(){G.n=0;G.t=0;G.playing=false;render();}
+  $('#gStart').onclick=start;$('#gPause').onclick=pause;$('#gStep').onclick=step;$('#gReset').onclick=reset;
+  mods.s4={render,tick,space(){G.playing?pause():start();return true;},
+    key(k){if(k==='e'||k==='E')step();if(k==='r'||k==='R')reset();},leave(){G.playing=false;},state:G};
+})();
+
+/* ---------- Szene 5: Projektion / Stereozentrum ---------- */
+(function(){
+  let s='';const a=82,bx=46,by=64,x0=190,y0=560;
+  const M=(u,v)=>[x0+u*a+v*bx,y0-v*by];
+  // Ebene
+  const c=[M(-.6,-.5),M(9.6,-.5),M(9.6,1.5),M(-.6,1.5)];
+  s+=`<polygon points="${c.map(p=>p.join(',')).join(' ')}" fill="rgba(255,255,255,.045)" stroke="#444" stroke-width="1.2"/>`;
+  s+=txt(c[0][0]+10,c[0][1]+34,'Ebene der Hauptkette',{c:GREY,fs:18,a:'start'});
+  const pts=[];for(let i=0;i<10;i++)pts.push(M(i,i%2));
+  // CH3 unterhalb (hinter/unter der Ebene, gestrichelt)
+  const below=[7];
+  for(let i=1;i<10;i+=2){if(below.includes(i)){const [x,y]=pts[i];s+=line(x,y,x,y+92,ME,3,'stroke-dasharray="5 6" opacity=".75"')+`<circle cx="${x}" cy="${y+96}" r="12" fill="none" stroke="${ME}" stroke-width="2.5" stroke-dasharray="4 4"/>`;}}
+  s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  for(let i=1;i<10;i+=2){if(!below.includes(i)){const [x,y]=pts[i];s+=line(x,y,x,y-96,ME,3.2)+`<circle cx="${x}" cy="${y-100}" r="13" fill="${ME}"/>`;}}
+  // Stereozentrum markieren
+  const [sx,sy]=pts[3];s+=`<circle cx="${sx}" cy="${sy}" r="20" fill="none" stroke="${INK}" stroke-width="1.5"/>`;
+  s+=line(sx+18,sy+14,sx+70,sy+120,'#777',1.4)+txt(sx+76,sy+140,'Stereozentrum',{c:'#cfcfcd',fs:20,a:'start'});
+  s+=txt(pts[5][0]-20,pts[5][1]-140,'<tspan fill="'+ME+'">CH₃</tspan> über der Ebene',{c:'#cfcfcd',fs:20});
+  s+=txt(pts[7][0]+16,pts[7][1]+148,'… oder darunter?',{c:'#cfcfcd',fs:20});
+  s+=txt(100,820,'So zeigt das Labor jede Kette: Blick von der Seite auf diese Ebene – CH₃ ragt nach oben oder nach unten.',{c:GREY,fs:19,a:'start'});
+  $('#s5svg').innerHTML=s;
+})();
+
+/* ---------- Szene 6: Taktizitäts-Labor ---------- */
+(function(){
+  const NL=14,single={th:Array.from({length:NL},()=>new Tw(0))},op1=new Tw(1);
+  const cP={x0:440,dx:30,L:30,r:8,amp:5,wobA:7},NP=12,NC=5;
+  const pats={iso:pattern('iso',NL),syn:pattern('syn',NL),ata:pattern('ata',NL,11)};
+  const chains=Array.from({length:NC},(_,i)=>({th:Array.from({length:NP},()=>new Tw(0)),y:new Tw(150+i*170),x:new Tw(i%2?1300:-1300),wf:new Tw(0),
+    wob:wobArr(NP*2,100+i),seed:30+i*7}));
+  const ordOp=new Tw(0),amoOp=new Tw(0);
+  const L={tact:'iso',packed:false};
+  const names={iso:['isotaktisch','alle CH₃-Gruppen auf derselben Seite'],syn:['syndiotaktisch','CH₃-Gruppen regelmäßig abwechselnd'],ata:['ataktisch','CH₃-Gruppen zufällig verteilt']};
+  const chainPat=(ci)=>L.tact==='ata'?pattern('ata',NP,chains[ci].seed):pattern(L.tact,NP);
+  let box=null;
+  function layout(delay){
+    const pts=chains.map((c,i)=>({th:chainPat(i),xo:L.tact==='ata'?((rng(c.seed+1)()-.5)*44):0,wob:L.tact==='ata'}));
+    const ys=stackYs(pts,cP,500);
+    chains.forEach((c,i)=>{
+      if(L.packed){c.y.to(ys[i],1500,delay+i*110);c.x.to(pts[i].xo,1500,delay+i*110);c.wf.to(L.tact==='ata'?1:0,900,delay);}
+      else{c.y.to(140+i*180,1300,i*60);c.x.to(i%2?1300:-1300,1300,i*60);}
+    });
+    box=L.packed?[ys[0]-cP.L-cP.r-14,ys[ys.length-1]+cP.L+cP.r+14]:null;
+    const reg=L.tact!=='ata';
+    ordOp.to(L.packed&&reg?1:0,500,L.packed?delay+1500:0);amoOp.to(L.packed&&!reg?1:0,500,L.packed?delay+1500:0);
+  }
+  function setTact(t){
+    L.tact=t;$$('#s6 [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+    pats[t].forEach((v,j)=>single.th[j].to(v,750,j*45));
+    chains.forEach((c,i)=>{const p=chainPat(i);c.th.forEach((tw,j)=>tw.to(p[j],750,j*40+i*30));});
+    if(!S.reduced&&L.packed){ordOp.to(0,300);amoOp.to(0,300);}
+    layout(L.packed?(S.reduced?0:900):0);
+    const nm=$('#labname');nm.innerHTML=`${names[t][0]}<span class="d">${names[t][1]}</span>`;
+  }
+  function togglePack(){L.packed=!L.packed;$('#labPack').textContent=L.packed?'Ketten auseinander':'Ketten zusammenfahren';
+    $('#labPack').classList.toggle('on',L.packed);
+    op1.to(L.packed?0:1,700);$('#labname').style.opacity=L.packed?0:1;layout(L.packed?300:0);}
+  function render(){
+    let s='';
+    if(op1.v>.01){s+=`<g transform="translate(0 ${f1((1-op1.v)*-60)})">`+chainSVG({x0:236,y:430,dx:42,L:64,r:13,amp:7,sw:3.5,th:single.th.map(t=>t.v),op:op1.v})+'</g>';}
+    chains.forEach(c=>{if(Math.abs(c.x.v)<1250)s+=chainSVG({x0:cP.x0+c.x.v,y:c.y.v,dx:cP.dx,L:cP.L,r:cP.r,amp:cP.amp,th:c.th.map(t=>t.v),wob:c.wob,wf:c.wf.v*cP.wobA,sw:3});});
+    if(box&&ordOp.v>0){s+=`<g opacity="${f1(ordOp.v)}"><rect x="${cP.x0-40}" y="${f1(box[0])}" width="${cP.dx*(NP*2-1)+80}" height="${f1(box[1]-box[0])}" rx="14" fill="rgba(255,255,255,.04)" stroke="#bdbdbb" stroke-width="1.4" stroke-dasharray="6 8"/>`+
+      txt(cP.x0+cP.dx*NP*2+70,box[0]+40,'gleiche Abstände,',{a:'start',fs:22,c:'#dcdcda'})+txt(cP.x0+cP.dx*NP*2+70,box[0]+70,'dichte Packung →',{a:'start',fs:22,c:'#dcdcda'})+
+      txt(cP.x0+cP.dx*NP*2+70,box[0]+100,'kristalliner Bereich',{a:'start',fs:22,c:'#fff',fw:400})+txt(cP.x0+cP.dx*NP*2+70,box[0]+128,'kann entstehen',{a:'start',fs:22,c:'#dcdcda'})+'</g>';}
+    if(box&&amoOp.v>0){s+=`<g opacity="${f1(amoOp.v)}">`+txt(cP.x0+cP.dx*NP*2+70,box[0]+40,'Ketten stoßen an,',{a:'start',fs:22,c:'#dcdcda'})+txt(cP.x0+cP.dx*NP*2+70,box[0]+70,'Abstände ungleich →',{a:'start',fs:22,c:'#dcdcda'})+
+      txt(cP.x0+cP.dx*NP*2+70,box[0]+100,'bleibt eher amorph',{a:'start',fs:22,c:'#fff',fw:400})+'</g>';}
+    if(L.packed)s+=txt(cP.x0-70,box?box[0]+20:300,'',{});
+    $('#labG').innerHTML=s;
+  }
+  $$('#s6 [data-t]').forEach(b=>b.onclick=()=>setTact(b.dataset.t));$('#labPack').onclick=togglePack;
+  mods.s6={render,space(){togglePack();return true;},key(k){if(k==='1')setTact('iso');if(k==='2')setTact('syn');if(k==='3')setTact('ata');
+    if((k==='r'||k==='R')&&L.packed)togglePack();},init(){setTact('iso');},state:L};
+})();
+
+/* ---------- Szene 7: Live-Quiz ---------- */
+(function(){
+  const kinds=['iso','syn','ata'],cx=[300,800,1300],NQ=8,c={dx:26,L:24,r:7,amp:4,wobA:7};
+  const cols=kinds.map((k,ci)=>Array.from({length:3},(_,i)=>{const seed=200+ci*10+i;const th=k==='ata'?pattern('ata',NQ,seed):pattern(k,NQ);
+    return {th,seed,xo:k==='ata'?(rng(seed+3)()-.5)*36:0,wob:k==='ata',wobA:wobArr(NQ*2,seed+5),y:new Tw(380+i*130),x:new Tw(0),wf:new Tw(0)};}));
+  const boxOp=kinds.map(()=>new Tw(0));let revealed=false,guess=-1;
+  function x0(ci){return cx[ci]-c.dx*(NQ*2-1)/2;}
+  function reveal(){if(revealed)return;revealed=true;
+    cols.forEach((col,ci)=>{const ys=stackYs(col,Object.assign({x0:x0(ci)},c),505);
+      col.forEach((ch,i)=>{ch.y.to(ys[i],1700,ci*120);ch.x.to(ch.xo,1700,ci*120);ch.wf.to(ch.wob?1:0,1200,ci*120+300);});
+      if(kinds[ci]!=='ata')boxOp[ci].to(1,600,1900);});
+    const d=S.reduced?0:1900;setTimeout(()=>{if(!revealed)return;['#qv0','#qv1','#qv2'].forEach(s=>$(s).classList.add('show-op'));},d);
+    setTimeout(()=>{if(revealed)$('#qanswer').classList.add('show-op');},S.reduced?0:2700);
+    $('#qReveal').classList.add('on');}
+  function reset(){revealed=false;cols.forEach(col=>col.forEach((ch,i)=>{ch.y.to(380+i*130,900);ch.x.to(0,900);ch.wf.to(0,600);}));boxOp.forEach(b=>b.to(0,300));
+    ['#qv0','#qv1','#qv2','#qanswer'].forEach(s=>$(s).classList.remove('show-op'));$('#qReveal').classList.remove('on');setGuess(-1);}
+  function setGuess(i){guess=(guess===i?-1:i);$$('.qcol').forEach((b,j)=>{b.classList.toggle('guess',j===guess);b.querySelector('.sub').textContent=j===guess?'Tipp der Klasse':'';});}
+  $$('.qcol').forEach(b=>b.onclick=()=>setGuess(+b.dataset.q));
+  $('#qReveal').onclick=reveal;$('#qReset').onclick=reset;
+  function render(){let s='';
+    cols.forEach((col,ci)=>{
+      if(boxOp[ci].v>0){const ys=col.map(ch=>ch.y.v);s+=`<rect x="${x0(ci)-30}" y="${f1(ys[0]-c.L-c.r-12)}" width="${c.dx*(NQ*2-1)+60}" height="${f1(ys[2]-ys[0]+2*(c.L+c.r+12))}" rx="12" fill="rgba(255,255,255,.04)" stroke="#bdbdbb" stroke-width="1.3" stroke-dasharray="6 8" opacity="${f1(boxOp[ci].v)}"/>`;}
+      col.forEach(ch=>{s+=chainSVG({x0:x0(ci)+ch.x.v,y:ch.y.v,dx:c.dx,L:c.L,r:c.r,amp:c.amp,th:ch.th,wob:ch.wobA,wf:ch.wf.v*c.wobA,sw:2.6});});});
+    $('#quizG').innerHTML=s;}
+  mods.s7={render,space(){reveal();return true;},key(k){if(k==='r'||k==='R')reset();},state:()=>({revealed,guess})};
+})();
+
+/* ---------- Szene 8: teilkristallin / Thermoplast ---------- */
+(function(){
+  L_AM=9;
+  const ch=makeMorph(21,[110,250,900,770],[{cx:330,cy:420,a:.25,k:8,len:150,sp:14},{cx:640,cy:360,a:-.5,k:7,len:140,sp:14},{cx:520,cy:640,a:1.1,k:8,len:150,sp:14},{cx:790,cy:600,a:.1,k:6,len:120,sp:14}]);
+  const h=new Tw(0);let hot=false;
+  function render(){let s='';
+    // Thermometer
+    const tx=950,ty1=300,ty2=700;s+=`<rect x="${tx-7}" y="${ty1}" width="14" height="${ty2-ty1}" rx="7" fill="none" stroke="#555" stroke-width="1.5"/>`;
+    const lv=lerp(ty2-60,ty1+20,h.v);s+=`<rect x="${tx-3}" y="${f1(lv)}" width="6" height="${f1(ty2-lv)}" rx="3" fill="#dcdcda"/><circle cx="${tx}" cy="${ty2+10}" r="14" fill="#dcdcda"/>`;
+    s+=morphSVG(ch,h.v,{w:1.9});
+    s+=`<g opacity="${f1(1-h.v)}">`+line(560,800,600,800,INK,2)+txt(612,806,'kristallin (gefaltete Ketten)',{c:GREY,fs:17,a:'start'})+line(850,800,890,800,'#9b9b99',2)+txt(902,806,'amorph',{c:GREY,fs:17,a:'start'})+'</g>';
+    $('#thG').innerHTML=s;}
+  function toggle(){hot=!hot;h.to(hot?1:0,2800);$('#thstate').textContent=hot?'Schmelze · Ketten frei beweglich · formbar':'fest · teilkristallin';}
+  mods.s8={render,space(){toggle();return true;},key(k){if((k==='r'||k==='R')&&hot)toggle();},state:()=>hot};
+})();
+
+/* ---------- Szene 9: Anwendungen ---------- */
+(function(){
+  let s='';const st=`fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
+  // links: geordnetes Kettenbündel
+  for(let i=0;i<4;i++)s+=chainSVG({x0:110,y:400+i*52,dx:22,L:20,r:6,amp:4,th:pattern('iso',6),sw:2.4});
+  s+=txt(235,650,'isotaktisch, teilkristallin',{c:GREY,fs:19});
+  const tg=[[1440,330],[1440,520],[1440,710]];
+  const items=[[560,350,'Vorratsdose','formstabil, auch heiß gespült'],[920,350,'Filmscharnier','dünne Stelle, sehr oft biegbar'],[1280,350,'Vliese & Fasern','leicht, wasserabweisend']];
+  // Verbindungslinien
+  s+=`<path d="M390,480 L440,480 M430,472 L442,480 L430,488" fill="none" stroke="#777" stroke-width="2"/>`;
+  // Dose
+  s+=`<g transform="translate(560,470)"><path d="M-95,-30 L95,-30 L85,70 Q84,82 72,82 L-72,82 Q-84,82 -85,70 Z" ${st}/><rect x="-105" y="-52" width="210" height="22" rx="6" ${st}/>
+    <path d="M-40,-75 q8,-12 0,-24 M0,-75 q8,-12 0,-24 M40,-75 q8,-12 0,-24" fill="none" stroke="#8d8d8b" stroke-width="2" stroke-linecap="round"/></g>`;
+  // Klappverschluss mit Filmscharnier
+  s+=`<g transform="translate(920,480)"><rect x="-60" y="-10" width="120" height="80" rx="10" ${st}/><path d="M-60,-10 L-60,-40 Q-60,-52 -48,-56 L40,-86 Q58,-92 60,-74 L60,-62" ${st}/>
+    <circle cx="-60" cy="-14" r="7" fill="none" stroke="#fff" stroke-width="2"/><line x1="-60" y1="-14" x2="-120" y2="-60" stroke="#8d8d8b" stroke-width="1.2"/><text x="-124" y="-66" fill="#8d8d8b" font-size="16" text-anchor="end">Scharnier</text></g>`;
+  // Fasern
+  s+=`<g transform="translate(1280,480)" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round">`;
+  for(let i=0;i<7;i++){const y=-60+i*20;s+=`<path d="M-100,${y} C-40,${y-30} 20,${y+40} 100,${y-10}"/>`;}
+  for(let i=0;i<4;i++){const x=-70+i*45;s+=`<path d="M${x},-70 C${x+30},-10 ${x-20},30 ${x+15},80" opacity=".6"/>`;}
+  s+='</g>';
+  for(const [x,,a,b] of items){s+=txt(x,640,a,{fs:30,fw:300})+txt(x,678,b,{fs:20,c:GREY});}
+  $('#s9svg').innerHTML=s;
+})();
+
+/* ---------- Szene 10: Recycling ---------- */
+(function(){
+  let s='';
+  // Recycling-Code
+  s+=`<g transform="translate(200,330)" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M-34,26 L0,-32 L34,26 Z"/></g>`+txt(200,348,'5',{fs:24,fw:400})+txt(200,400,'PP',{fs:20,c:GREY,extra:'letter-spacing="4"'});
+  s+=txt(290,320,'technisch möglich',{a:'start',fs:26})+txt(290,352,'sammeln · sortieren · waschen · umschmelzen',{a:'start',fs:19,c:GREY});
+  // Fluss (OECD, alle Kunststoffabfälle weltweit 2019, gerundet)
+  const parts=[['recycelt',9,'#f3f3f1'],['verbrannt',19,'#8d8d8b'],['deponiert',50,'#5e5e5c'],['unsachgemäß entsorgt / Umwelt',22,'#3c3c3a']];
+  const x1=140,x2=170,x3=660,top=450,Ht=270;let y=top,yr=top-20;
+  s+=`<rect x="${x1}" y="${top}" width="${x2-x1}" height="${Ht}" fill="#cfcfcd"/>`;
+  for(const [n,p,c] of parts){const h=Ht*p/100;
+    s+=`<path d="M${x2},${y} C${(x2+x3)/2},${y} ${(x2+x3)/2},${yr} ${x3},${yr} L${x3},${yr+h} C${(x2+x3)/2},${yr+h} ${(x2+x3)/2},${y+h} ${x2},${y+h} Z" fill="${c}" opacity=".9"/>`;
+    s+=txt(x3+18,yr+h/2+8,`${n} <tspan fill="${GREY}">≈ ${p} %</tspan>`,{a:'start',fs:21,c:p===9?'#fff':'#cfcfcd',fw:p===9?400:300});
+    y+=h;yr+=h+16;}
+  s+=txt(140,top+Ht+75,'tatsächlich: Verbleib aller Kunststoffabfälle weltweit, 2019 (OECD 2022, gerundet)',{a:'start',fs:18,c:GREY});
+  $('#s10svg').innerHTML=s;
+})();
+
+/* ---------- Szene 11: Antwort ---------- */
+(function(){
+  let s='';const c={x0:130,dx:22,L:20,r:6,amp:4,wobA:6};
+  const iso=[0,1,2].map(()=>({th:pattern('iso',7)})),ys=stackYs(iso,c,360);
+  iso.forEach((ch,i)=>s+=chainSVG({...c,y:ys[i],th:ch.th,sw:2.4}));
+  s+=`<rect x="105" y="${ys[0]-36}" width="${22*13+50}" height="${ys[2]-ys[0]+72}" rx="12" fill="rgba(255,255,255,.04)" stroke="#bdbdbb" stroke-dasharray="6 8" stroke-width="1.3"/>`;
+  const at=[0,1,2].map(i=>({th:pattern('ata',7,500+i*3),xo:(rng(510+i)()-.5)*30,wob:true,w:wobArr(14,520+i)})),ya=stackYs(at,c,620);
+  at.forEach((ch,i)=>s+=chainSVG({...c,x0:c.x0+ch.xo,y:ya[i],th:ch.th,wob:ch.w,wf:6,sw:2.4}));
+  s+=`<path d="M480,360 L560,360 M548,350 L562,360 L548,370 M480,620 L560,620 M548,610 L562,620 L548,630" fill="none" stroke="#888" stroke-width="2"/>`;
+  s+=txt(610,345,'<tspan fill="'+ME+'">CH₃</tspan> regelmäßig → Ketten packen dicht → kristalline Bereiche',{a:'start',fs:30});
+  s+=txt(610,385,'fest, steif, formstabil auch bei Hitze',{a:'start',fs:22,c:GREY});
+  s+=txt(610,605,'<tspan fill="'+ME+'">CH₃</tspan> zufällig → Ketten bleiben ungeordnet → amorph',{a:'start',fs:30});
+  s+=txt(610,645,'weich, klebrig – z. B. als Bestandteil von Klebstoffen',{a:'start',fs:22,c:GREY});
+  s+=txt(800,800,'Gleiche Bausteine, gleiche Summenformel – die räumliche Ordnung der Methylgruppen entscheidet.',{fs:30,fw:300,c:'#fff'});
+  $('#s11svg').innerHTML=s;
+})();
+
+/* ---------- Sprechernotizen (Kurzfassung; ausführlich in sprechskript.md) ---------- */
+const NOTES=[
+ ['Dose → Molekül','Diese Dose kennt ihr aus jeder Küche. Sie ist aus Polypropylen, kurz PP – erkennbar am Recyclingcode 5. Wir zoomen jetzt hinein: erst ins Gefüge, dann bis zur einzelnen Kette. Orange ist in dieser Präsentation immer nur eines: die Methylgruppe. Leitfrage: Wie entscheidet die Anordnung der Methylgruppen über die Eigenschaften?','Klick: Leertaste startet den Zoom (≈ 4 s). Danach → zur nächsten Szene. ← nimmt den Zoom zurück.'],
+ ['Propen und PP','Baustein ist Propen, H₂C=CH–CH₃. Bei der Polymerisation wird die Doppelbindung genutzt: Aus n Propenmolekülen entsteht die Kette [–CH₂–CH(CH₃)–]ₙ. PP ist ein Polyolefin, nur C und H, unpolar. Wichtig: Jede Wiederholeinheit trägt eine Methylgruppe – und genau deren Lage wird uns beschäftigen.','Keine Animation. → weiter.'],
+ ['Ziegler–Natta','Propen lässt sich radikalisch kaum zu brauchbarem PP polymerisieren. Der Durchbruch kam mit Ziegler–Natta-Katalysatoren: ein Titanchlorid, z. B. TiCl₃, plus ein Aluminiumalkyl wie Triethylaluminium. Das Aluminiumalkyl überträgt eine Alkylgruppe aufs Titan – es entsteht eine Ti–C-Bindung. Dort wächst die Kette. Propen bindet an eine freie Koordinationsstelle am Ti und wird dann in die Ti–C-Bindung eingeschoben. Weil die Umgebung am Titan räumlich begrenzt ist, wird jedes Propen gleich orientiert eingebaut. Natta erhielt so 1954 isotaktisches PP; 1963 gab es den Nobelpreis für Ziegler und Natta.','Keine Animation. → weiter.'],
+ ['Kettenwachstum','Das ist ein vereinfachtes Modell der koordinativen Polymerisation. Achtet auf drei Dinge: Das Propen lagert sich mit seiner Doppelbindung an das Titan an. Dann wird die C=C-Bindung zur Einfachbindung, und gleichzeitig entsteht eine neue C–C-Bindung zur Kette, während die alte Ti–C-Bindung gelöst wird. Das neue Kettenende hängt wieder am Titan. Die Kette ist um –CH₂–CH(CH₃)– gewachsen. Das passiert hier dreimal; in der Realität tausendfach.','Leertaste = Start/Pause. E = Einzelschritt. R = Neustart. Empfehlung: 1× Einzelschritt mit Pause in Phase ③, dann Start für die restlichen Einbauten.'],
+ ['Taktizität','Jedes zweite C-Atom trägt H, CH₃ und zwei Kettenstücke – ein Stereozentrum. Legt man die Zickzack-Hauptkette in eine Ebene, kann die Methylgruppe oberhalb oder unterhalb liegen. Die IUPAC nennt die Regelmäßigkeit dieser räumlichen Abfolge Taktizität. Im Labor schauen wir von der Seite auf diese Ebene.','Keine Animation. → weiter.'],
+ ['Taktizitäts-Labor','Isotaktisch: alle Methylgruppen auf derselben Seite. Syndiotaktisch: regelmäßig abwechselnd. Ataktisch: zufällig. Jetzt fahren wir mehrere Ketten zusammen. Regelmäßige Ketten haben überall dieselbe Form und können sich gleichmäßig dicht aneinanderlagern – so können kristalline Bereiche entstehen. Bei ataktischen Ketten stoßen die Methylgruppen an zufälligen Stellen aneinander; die Ketten halten ungleiche Abstände und bleiben eher amorph. Das ist ein Schema: Reales isotaktisches PP kristallisiert als Helix, und wie kristallin ein Bauteil wird, hängt auch von der Verarbeitung ab.','1 = isotaktisch, 2 = syndiotaktisch, 3 = ataktisch. Leertaste = Ketten zusammen/auseinander. Ablauf: 1 → Leertaste → 3 (Ketten weichen auseinander) → 2 → Leertaste.'],
+ ['Live-Quiz','Frage an die Klasse: Welche Anordnung erleichtert die Bildung kristalliner Bereiche? Kurz überlegen, Handzeichen. Antwort: die regelmäßigen – iso- und syndiotaktisch. Technisch genutzt wird vor allem isotaktisches PP, weil Ziegler–Natta-Katalysatoren es gezielt liefern.','Erst nur fragen. Mehrheitstipp per Klick auf die Spalte markieren. Dann Leertaste (oder „Auflösen“): Ketten laufen aufeinander zu. R = zurücksetzen.'],
+ ['Struktur → Eigenschaften','Isotaktisches PP ist teilkristallin: kristalline Lamellen aus gefalteten Ketten liegen in einer amorphen Umgebung. Die kristallinen Bereiche machen PP steif und formstabil. PP ist ein Thermoplast: Die Ketten sind nicht vernetzt. Beim Erwärmen schmelzen die kristallinen Bereiche – bei isotaktischem PP etwa bei 160 bis 165 °C –, die Ketten werden beweglich, das Material lässt sich formen. Beim Abkühlen bilden sich wieder geordnete Bereiche. Dichte ca. 0,9 g/cm³ – PP schwimmt auf Wasser.','Leertaste = erwärmen, nochmals Leertaste = abkühlen.'],
+ ['Anwendungen','Diese Eigenschaften erklären die Anwendungen: Vorratsdosen bleiben auch im heißen Spülwasser formstabil. Filmscharniere an Klappdeckeln – eine dünne PP-Stelle hält sehr viele Biegungen aus. Vliese und Fasern, z. B. in Masken oder Teppichrücken: leicht und, weil unpolar, wasserabweisend.','Keine Animation. → weiter.'],
+ ['Recycling','Weil PP ein Thermoplast ist, kann man es technisch umschmelzen und neu formen – mechanisches Recycling. Das heißt aber nicht, dass es tatsächlich passiert. Verpackungen sind oft Verbunde, bedruckt, gefärbt oder verschmutzt; schwarze Kunststoffe werden in Sortieranlagen teils schlecht erkannt. Und bei jedem Umschmelzen werden Ketten teilweise abgebaut, das Rezyklat verliert Qualität. Die OECD-Zahlen gelten für alle Kunststoffe weltweit im Jahr 2019: nur etwa 9 % wurden recycelt, der Rest verbrannt, deponiert oder unsachgemäß entsorgt.','Keine Animation. Diagramm ist OECD 2022 (alle Kunststoffe), keine PP-Einzelzahl!'],
+ ['Antwort','Zurück zur Leitfrage. Die Summenformel ist bei allen Varianten gleich. Entscheidend ist die räumliche Ordnung der Methylgruppen: Regelmäßig angeordnet – Ketten packen dicht – kristalline Bereiche – fest, steif, wärmeformbeständig. Zufällig angeordnet – ungeordnete Ketten – amorph, weich und klebrig. Die Taktizität wird durch den Katalysator gesteuert.','→ zu den Quellen.'],
+ ['Quellen','Quellen kurz zeigen. Hinweis: alle Bilder sind Schemata.','Ende.'],
+];
+
+/* ---------- Navigation, HUD ---------- */
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform=`scale(${s})`;}
+addEventListener('resize',fit);
+function show(i){
+  i=clamp(i,0,scenes.length-1);const old=curMod();if(old&&old.leave&&i!==S.idx)old.leave();
+  scenes.forEach((s,j)=>s.classList.toggle('active',j===i));S.idx=i;
+  $('#counter').textContent=String(i+1).padStart(2,'0')+' / '+scenes.length;
+  $('#sTitle').textContent=scenes[i].dataset.title;
+  $('#progbar').style.width=((i+1)/scenes.length*100)+'%';
+  history.replaceState(null,'','#'+(i+1));
+  const m=curMod();if(m&&m.render)m.render();
+  updNotes();
+}
+function next(){const m=curMod();if(m&&m.next&&m.next())return;show(S.idx+1);}
+function prev(){const m=curMod();if(m&&m.prev&&m.prev())return;show(S.idx-1);}
+function updNotes(){const n=NOTES[S.idx];const h=`<h3>${S.idx+1} · ${n[0]}</h3><div>${n[1]}</div><div class="click">▶ ${n[2]}</div>`;
+  $('#notes').innerHTML=h;
+  if(pw&&!pw.closed){const nx=NOTES[S.idx+1];pw.document.getElementById('c').innerHTML=h+(nx?`<div class="click" style="margin-top:28px">Als Nächstes: ${S.idx+2} · ${nx[0]}</div>`:'');}}
+let pw=null;
+function openPresenter(){pw=window.open('','pp_presenter','width=760,height=820');if(!pw)return;
+  pw.document.open();pw.document.write('<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Sprechernotizen – PP</title><style>body{background:#111;color:#e6e6e6;font:21px/1.6 Helvetica,Arial,sans-serif;padding:28px 36px}h3{font-weight:400;color:#fff}.click{color:#aaa;font-size:18px;margin-top:12px}</style></head><body><div id="c"></div></body></html>');
+  pw.document.close();pw.document.addEventListener('keydown',onKey);updNotes();}
+function toggleFull(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
+function setReduced(v){S.reduced=v;document.body.classList.toggle('reduced',v);$('#bMotion').textContent='Bewegung: '+(v?'reduziert':'normal');$('#bMotion').classList.toggle('on',v);
+  if(v){for(const t of TW){t.v=t.b;}TW.clear();const g=mods.s4.state;if(g.playing||g.t>0){g.playing=false;if(g.t>0){g.t=0;g.n++;}}const m=curMod();m&&m.render&&m.render();}}
+function onKey(e){
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key,m=curMod();
+  if(['ArrowRight','PageDown','ArrowDown'].includes(k)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp','ArrowUp'].includes(k)){e.preventDefault();prev();}
+  else if(k===' '||k==='Spacebar'){e.preventDefault();if(m&&m.space)m.space();}
+  else if(k==='Home'){show(0);}else if(k==='End'){show(scenes.length-1);}
+  else if(k==='f'||k==='F'){toggleFull();}else if(k==='n'||k==='N'){$('#notes').classList.toggle('show');$('#bNotes').classList.toggle('on');}
+  else if(k==='p'||k==='P'){openPresenter();}else if(k==='m'||k==='M'){setReduced(!S.reduced);}
+  else if(m&&m.key){m.key(k);}
+}
+document.addEventListener('keydown',onKey);
+$$('button').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
+$('#bFull').onclick=toggleFull;$('#bNotes').onclick=()=>{$('#notes').classList.toggle('show');$('#bNotes').classList.toggle('on');};
+$('#bPres').onclick=openPresenter;$('#bMotion').onclick=()=>setReduced(!S.reduced);
+// Init
+setReduced(matchMedia('(prefers-reduced-motion: reduce)').matches);
+mods.s6.init();
+fit();
+show((parseInt(location.hash.slice(1))||1)-1);
+addEventListener('hashchange',()=>{const i=(parseInt(location.hash.slice(1))||1)-1;if(i!==S.idx)show(i);});
+// Testschnittstelle (nur lesend)
+window.__pp={S,mods,show,next,prev};
+</script>
+</body>
+</html>
