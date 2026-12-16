@@ -504,7 +504,7 @@ const SYN=[
 ];
 let synStep=0;
 function synShow(k,prev){
-  const st=k+1;
+  const st=k+1;cancelAnimationFrame(raf);svgB.removeAttribute('transform');svgB.innerHTML='';
   $('#lensNote').textContent=st===1?'Valenzstrichformeln · Ring-H nicht gezeichnet':st<=7?'Ar′, Ar: Rest der Monomere':'Schema · freie Elektronenpaare in der Kette nicht gezeichnet';
   if(st===1){lastMol=null;cancelAnimationFrame(raf);crossTo(monomerSVG());return;}
   if(st===2&&prev===0&&!S.reduced){ // Zoom aus dem Monomerbild heraus
