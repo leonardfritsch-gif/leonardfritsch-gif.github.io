@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kevlar und Sicherheit – PPTA im Molekülzoom</title>
+<meta name="claude:search" content="Interaktive Chemie-Präsentation zu Kevlar (PPTA) auf schwarzer Leinwand. Man klickt sich durch Ebenen: Polykondensation mit Elektronenpaarpfeilen, Mesomerie der Amidgruppe, Wasserstoffbrücken zwischen Ketten, Zug längs und quer zur Faserachse und ein Aufprall-Schema im Gewebe. Regler und Schrittknöpfe steuern die Animationen, wie ein Folienvortrag mit Molekülzoom.">
+<meta name="description" content="Interaktive Chemie-LK-Präsentation: Polykondensation von PPTA (nukleophile Acylsubstitution), Mesomerie der Amidgruppe, Wasserstoffbrücken, Zugrichtung und Grenzen des Molekülmodells beim Aufprall.">
+<style>
+:root{--bg:#000;--fg:#f3f3f1;--mid:#9a9a98;--dim:#5a5a58;--line:#262626;
+  --N:#7fb2ff;--O:#ff6b6b;--Cl:#7ee0a0;--arr:#ff6a13;--hb:#5fd4e6;--load:#f2c230;--aramid:#f2c230;
+  --sans:"Helvetica Neue","Inter","Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--fg);overflow:hidden;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1600px;height:900px;flex:none;overflow:hidden;background:#000;transform-origin:center center}
+#kick{position:absolute;left:60px;top:40px;font-size:15px;letter-spacing:.24em;text-transform:uppercase;color:var(--mid)}
+#title{position:absolute;left:58px;top:64px;margin:0;font-size:46px;font-weight:300;letter-spacing:-.012em}
+#lead{position:absolute;left:60px;top:118px;width:1500px;font-size:17px;white-space:nowrap;font-weight:300;color:#cfcfcd;line-height:1.3}
+#lead b{font-weight:400;color:#fff}
+#tabs{position:absolute;right:40px;top:40px;display:flex;gap:8px;align-items:center}
+#tabs button{font:inherit;font-size:15px;font-weight:300;background:transparent;border:1px solid #444;color:#cfcfcd;border-radius:999px;padding:8px 16px;cursor:pointer;
+  display:flex;align-items:baseline;gap:7px;transition:border-color .2s,background .2s,color .2s}
+#tabs button b{font-weight:400;color:var(--dim)}
+#tabs button:hover{border-color:#cfcfcd}
+#tabs button.on{background:var(--fg);border-color:var(--fg);color:#000}
+#tabs button.on b{color:var(--arr)}
+#tabs .zoomgrp{display:flex;gap:8px;position:relative;padding:0 10px;border-left:1px solid #333;border-right:1px solid #333}
+#tabs .zoomgrp::after{content:"Molekülzoom";position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+#lens{position:absolute;left:40px;top:158px;width:1140px;height:700px;overflow:hidden;border-radius:18px;border:1px solid var(--line)}
+#lens svg{position:absolute;left:0;top:0;width:1140px;height:700px}
+#lensTag{position:absolute;left:16px;top:12px;background:#000;padding:3px 8px;border-radius:999px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);z-index:3}
+#lensNote{position:absolute;right:16px;bottom:10px;background:#000;padding:3px 8px;border-radius:999px;font-size:13px;color:var(--dim);z-index:3}
+.layer{transition:opacity .6s ease}
+#rail{position:absolute;left:1214px;top:158px;width:346px;height:700px;display:flex;flex-direction:column}
+#rail .lvl{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--mid);margin-bottom:8px}
+#rail h2{margin:0 0 12px;font-weight:300;font-size:32px;line-height:1.1;letter-spacing:-.01em}
+#rail p{margin:0 0 12px;font-size:17px;font-weight:300;line-height:1.42;color:#dcdcda}
+#rail p b{font-weight:400;color:#fff}
+.terms{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.term{font-size:14px;border:1px solid #444;border-radius:999px;padding:4px 12px;color:#bdbdbb}
+.term.n{border-color:var(--N);color:var(--N)}.term.o{border-color:var(--O);color:var(--O)}.term.a{border-color:var(--arr);color:var(--arr)}
+.term.h{border-color:var(--hb);color:var(--hb)}.term.l{border-color:var(--load);color:var(--load)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+button.c{font:inherit;font-size:15px;font-weight:300;background:transparent;color:var(--fg);border:1px solid #555;border-radius:999px;padding:8px 16px;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+button.c:hover:not(:disabled){border-color:#cfcfcd}
+button.c.on,button.c.pri{background:var(--fg);color:#000;border-color:var(--fg)}
+button.c:disabled{opacity:.3;cursor:default}
+button.c.lock::before{content:"🔒 ";font-size:11px}
+.slider{width:100%;margin:8px 0 2px;accent-color:#f3f3f1}
+.sl-lab{display:flex;justify-content:space-between;font-size:13px;color:var(--mid)}
+#steps{margin-top:auto;display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:300;color:var(--dim)}
+#steps .st{cursor:pointer;padding:3px 10px;border-radius:999px;display:flex;gap:10px}
+#steps .st i{font-style:normal;width:16px;text-align:right;font-variant-numeric:tabular-nums}
+#steps .st.on{background:#1c1c1c;color:#fff}
+#steps .st.on i{color:var(--arr)}
+#steps .st.done{color:var(--mid)}
+#steps .st:hover:not(.on){color:#ddd}
+.nav2{display:flex;gap:8px;margin-top:10px}
+.nav2 button{flex:1}
+.opt{display:block;width:100%;text-align:left;margin:0 0 7px;font-size:15px!important;line-height:1.3;border-radius:14px!important}
+.opt.pick{border-color:var(--arr)!important;box-shadow:inset 3px 0 0 var(--arr)}
+.opt .v{float:right;font-weight:500}
+.opt.ok .v{color:var(--Cl)}.opt.no .v{color:var(--O)}
+.reveal{border-left:2px solid var(--load);padding:3px 0 3px 12px;margin:0 0 10px;font-size:15px;font-weight:300;line-height:1.4;color:#dcdcda}
+.reveal b{display:block;font-weight:400;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--load)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:15px;font-weight:300;line-height:1.38;color:#dcdcda}
+.two div{border:1px solid #333;border-radius:14px;padding:10px 12px}
+.two h4{margin:0 0 5px;font-weight:400;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+#foot{position:absolute;left:0;right:0;bottom:0;height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 40px 4px;font-size:13px;color:#777}
+#foot button{font:inherit;font-size:13px;background:none;border:none;color:#808080;cursor:pointer;padding:4px 8px;letter-spacing:.04em}
+#foot button:hover{color:#eee}
+kbd{font-family:inherit;font-size:11px;border:1px solid #444;border-radius:4px;padding:0 4px;color:#aaa}
+.ovl{position:absolute;inset:0;background:rgba(0,0,0,.82);display:none;z-index:70;align-items:center;justify-content:center}
+.ovl.show{display:flex}
+.ovl .card{width:1180px;max-height:780px;overflow:auto;background:#111;border:1px solid #333;border-radius:18px;padding:34px 44px;font-size:16px;font-weight:300;line-height:1.5;color:#ddd}
+.ovl h3{margin:0 0 14px;font-weight:300;font-size:34px;color:#fff}
+.ovl ol{padding-left:22px;margin:0}.ovl li{margin:0 0 10px}
+.ovl li b{color:#fff;font-weight:400}
+.ovl a{color:var(--N)}
+.ovl .x{float:right}
+#notes{position:fixed;left:0;right:0;top:0;max-height:40vh;overflow:auto;background:rgba(18,18,18,.97);border-bottom:1px solid #333;color:#ddd;font-size:18px;line-height:1.55;padding:20px 36px 26px;display:none;z-index:100}
+#notes.show{display:block}
+#notes b{color:#fff;font-weight:400}
+svg text{font-family:var(--sans);paint-order:stroke;stroke:#000;stroke-width:5px;stroke-linejoin:round}
+.arrow path{fill:none;stroke:var(--arr);stroke-width:2.8;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .8s ease forwards}
+.arrow polygon{fill:var(--arr);opacity:0;animation:fade .2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+.fadein{animation:fade .6s ease both}
+.floatup{animation:floatup 1.8s ease forwards}
+@keyframes floatup{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-70px)}}
+.reduced .arrow path{animation:none;stroke-dashoffset:0}
+.reduced .arrow polygon,.reduced .fadein{animation:none;opacity:1}
+.reduced .floatup{animation:none;opacity:0}
+.reduced .layer{transition:none}
+@media print{#foot,#notes{display:none}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+  <div id="kick">Chemie · Leistungskurs · Polyamide</div>
+  <h1 id="title">Kevlar und Sicherheit</h1>
+  <div id="lead"><b>Leitfrage:</b> Wie erklärt der molekulare Aufbau von PPTA die hohe Zugfestigkeit der Faser – und was erklärt er beim Aufprall nicht?</div>
+  <nav id="tabs">
+    <button data-l="0"><b>0</b>Hineinzoomen</button>
+    <span class="zoomgrp">
+      <button data-l="1"><b>1</b>Synthese</button>
+      <button data-l="2"><b>2</b>Struktur</button>
+      <button data-l="3"><b>3</b>Zugrichtung</button>
+    </span>
+    <button data-l="4"><b>4</b>Sicherheit</button>
+  </nav>
+  <div id="lens">
+    <div id="lensTag">Molekülzoom</div>
+    <svg id="svg" viewBox="0 0 1140 700"><g id="gA" class="layer"></g><g id="gB" class="layer"></g><g id="gTop"></g></svg>
+    <div id="lensNote"></div>
+  </div>
+  <aside id="rail"></aside>
+  <div id="foot">
+    <span><kbd>←</kbd> <kbd>→</kbd> Schritt · <kbd>0</kbd>–<kbd>4</kbd> Ebene · <kbd>Leertaste</kbd> Aktion · <kbd>N</kbd> Notizen · <kbd>Q</kbd> Quellen · <kbd>F</kbd> Vollbild · <kbd>M</kbd> Bewegung</span>
+    <span><button id="bNotes">Notizen</button><button id="bSrc">Quellen</button><button id="bMotion">Bewegung: normal</button></span>
+  </div>
+  <div id="notes"></div>
+  <div class="ovl" id="src"><div class="card">
+    <button class="c x" id="srcX">Schließen</button>
+    <h3>Quellen</h3>
+    <ol>
+      <li><b>Synthese (Monomere, Lösungsmittel):</b> Akzo N.V., US-Patent 4,308,374 (1981): <i>Process for the preparation of poly-p-phenyleneterephthalamide</i> – p-Phenylendiamin + Terephthaloyldichlorid in N-Methylpyrrolidon mit CaCl₂. <a href="https://patents.google.com/patent/US4308374">patents.google.com/patent/US4308374</a></li>
+      <li><b>Entdeckung / Flüssigkristalline Lösungen:</b> S. L. Kwolek (DuPont), US-Patent 3,671,542 (1972): <i>Optically anisotropic aromatic polyamide dopes</i>. <a href="https://patents.google.com/patent/US3671542">patents.google.com/patent/US3671542</a> · sowie US 3,819,587 (1974). <a href="https://patents.google.com/patent/US3819587">patents.google.com/patent/US3819587</a></li>
+      <li><b>Mechanismus:</b> J. Clayden, N. Greeves, S. Warren: <i>Organic Chemistry</i>, 2. Aufl., Oxford University Press 2012, Kap. 10 „Nucleophilic substitution at the carbonyl group“ (Addition–Eliminierung über tetraedrisches Zwischenprodukt; Mesomerie und Planarität der Amidgruppe).</li>
+      <li><b>Mesomerie der Amidbindung:</b> L. Pauling: <i>The Nature of the Chemical Bond</i>, 3. Aufl., Cornell University Press 1960 (partieller Doppelbindungscharakter der C–N-Bindung in Amiden).</li>
+      <li><b>Kristallstruktur, Wasserstoffbrücken zwischen Ketten:</b> M. G. Northolt, J. J. van Aartsen: <i>On the crystal and molecular structure of poly-(p-phenylene terephthalamide)</i>, J. Polym. Sci. Polym. Lett. Ed. 11 (1973) 333; M. G. Northolt: <i>X-ray diffraction study of poly(p-phenylene terephthalamide) fibres</i>, Eur. Polym. J. 10 (1974) 799.</li>
+      <li><b>Struktur → Eigenschaft (Kettenorientierung, Faser):</b> D. Tanner, J. A. Fitzgerald, B. R. Phillips: <i>The Kevlar Story – an Advanced Materials Case Study</i>, Angew. Chem. Int. Ed. Engl. 28 (1989) 649–654; ebenso Adv. Mater. 1 (1989) 151–156, <a href="https://doi.org/10.1002/adma.19890010505">doi:10.1002/adma.19890010505</a>.</li>
+      <li><b>Aufprall auf Gewebe (qualitativ):</b> B. A. Cheeseman, T. A. Bogetti: <i>Ballistic impact into fabric and compliant composite laminates</i>, Composite Structures 61 (2003) 161–173, <a href="https://doi.org/10.1016/S0263-8223(03)00029-1">doi:10.1016/S0263-8223(03)00029-1</a> – Übersicht: Garneigenschaften, Gewebestruktur, Reibung, Lagenzahl, Randbedingungen.</li>
+    </ol>
+    <p style="font-size:14px;color:#9a9a98;margin-top:14px">Alle Darstellungen sind Schemata. Bewusst ohne Messwerte, Leistungsdaten oder Konstruktionsangaben.</p>
+  </div></div>
+</div></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const C={ink:'#f3f3f1',N:'#7fb2ff',O:'#ff6b6b',Cl:'#7ee0a0',H:'#f3f3f1',arr:'#ff6a13',hb:'#5fd4e6',load:'#f2c230',mute:'#5a5a58',soft:'#9a9a98',aramid:'#f2c230',paper:'#000'};
+const f1=v=>Math.round(v*10)/10;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const sstep=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+/* Winkel: 0° = rechts, 90° = oben (wie im Heft) */
+function P(p,deg,len){const r=deg*Math.PI/180;return [p[0]+Math.cos(r)*len,p[1]-Math.sin(r)*len];}
+const mid=(a,b,t=.5)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
+const S={reduced:false};
+
+/* ================= Molekül-Zeichner ================= */
+function txt(x,y,s,o={}){return `<text x="${f1(x)}" y="${f1(y)}" fill="${o.c||C.ink}" font-size="${o.fs||18}" text-anchor="${o.a||'middle'}" font-weight="${o.fw||400}" ${o.it?'font-style="italic"':''} ${o.op!=null?`opacity="${o.op}"`:''} ${o.ex||''}>${s}</text>`;}
+function ln(a,b,c=C.ink,w=2.4,ex=''){return `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${ex}/>`;}
+function renderMol(m,o={}){
+  const fs=o.fs||22, A=m.atoms; let su=(m.under||[]).join(''), sb='', sa='';
+  const plain=t=>t.replace(/<[^>]+>/g,'');
+  const gap=(a,ux,uy)=>{if(!a||!a.t)return 0;const n=a.w||[...plain(a.t)].length;const rx=fs*(.44+.30*(n-1)),ry=fs*.62;return 1/Math.sqrt((ux/rx)**2+(uy/ry)**2);};
+  for(const b of m.bonds){
+    const a=A[b.a],c=A[b.b]; if(!a||!c)continue;
+    const op=(b.op??1)*Math.min(a.op??1,c.op??1); if(op<=0.01)continue;
+    const [x1,y1]=a.p,[x2,y2]=c.p,dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy); if(len<1)continue;
+    const ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+    const g1=gap(a,ux,uy),g2=gap(c,ux,uy);
+    const p1=[x1+ux*g1,y1+uy*g1],p2=[x2-ux*g2,y2-uy*g2];
+    const col=b.c||C.ink,w=b.w||o.bw||2.4,ex=`opacity="${f1(op*100)/100}"`;
+    if(b.st==='hb'){sb+=ln(p1,p2,C.hb,b.w||2.2,`${ex} stroke-dasharray="2 6"`);continue;}
+    if(b.st==='wedge'){const hw=fs*.24;sb+=`<polygon points="${f1(p1[0])},${f1(p1[1])} ${f1(p2[0]+nx*hw)},${f1(p2[1]+ny*hw)} ${f1(p2[0]-nx*hw)},${f1(p2[1]-ny*hw)}" fill="${col}" ${ex}/>`;continue;}
+    if(b.st==='hash'){const hw=fs*.24;for(let i=1;i<=6;i++){const t=i/6.4,q=mid(p1,p2,t),h=hw*t;sb+=ln([q[0]+nx*h,q[1]+ny*h],[q[0]-nx*h,q[1]-ny*h],col,1.8,ex);}continue;}
+    if(b.o===2&&b.ring){
+      let s=Math.sign((b.ring[0]-(x1+x2)/2)*nx+(b.ring[1]-(y1+y2)/2)*ny)||1, d=(o.dbl||fs*.27)*s;
+      sb+=ln(p1,p2,col,w,ex)+ln(mid(p1,p2,.16).map((v,i)=>v+(i?ny:nx)*d),mid(p1,p2,.84).map((v,i)=>v+(i?ny:nx)*d),col,w,ex);
+    }else if(b.o===2){
+      const d=fs*.14; sb+=ln([p1[0]+nx*d,p1[1]+ny*d],[p2[0]+nx*d,p2[1]+ny*d],col,w,ex)+ln([p1[0]-nx*d,p1[1]-ny*d],[p2[0]-nx*d,p2[1]-ny*d],col,w,ex);
+    }else if(b.o===1.5){
+      const d=fs*.14; sb+=ln([p1[0]+nx*d,p1[1]+ny*d],[p2[0]+nx*d,p2[1]+ny*d],col,w,ex)+ln([p1[0]-nx*d,p1[1]-ny*d],[p2[0]-nx*d,p2[1]-ny*d],col,w,ex+' stroke-dasharray="5 5"');
+    }else sb+=ln(p1,p2,col,w,ex);
+  }
+  for(const id in A){
+    const a=A[id],op=a.op??1; if(op<=0.01)continue;
+    const e=`opacity="${f1(op*100)/100}"`, afs=a.fs||fs;
+    if(a.t){
+      let x=a.p[0],anc='middle';
+      if(a.anchor==='end'){x=a.p[0]+afs*.42;anc='end';} else if(a.anchor==='start'){x=a.p[0]-afs*.42;anc='start';}
+      sa+=`<text x="${f1(x)}" y="${f1(a.p[1]+afs*.36)}" font-size="${afs}" fill="${a.c||C.ink}" text-anchor="${anc}" font-weight="500" ${e}>${a.t}</text>`;
+    }
+    for(const ang of (a.lp||[])){
+      const c=P(a.p,ang,afs*.8),q=P([0,0],ang+90,afs*.27);
+      sa+=ln([c[0]+q[0],c[1]+q[1]],[c[0]-q[0],c[1]-q[1]],a.c||C.ink,2.2,e);
+    }
+    if(a.q){const c=P(a.p,a.qa??45,afs*1.12),r=afs*.32;
+      sa+=`<g ${e}><circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${f1(r)}" fill="${C.paper}" stroke="${a.c||C.ink}" stroke-width="1.4"/>`+
+        txt(c[0],c[1]+afs*.17,a.q==='+'?'+':'−',{fs:afs*.55,c:a.c||C.ink,fw:600})+'</g>';}
+    if(a.d){const c=P(a.p,a.da??45,afs*1.15);sa+=txt(c[0],c[1]+afs*.2,a.d,{fs:afs*.68,c:a.dc||C.soft,it:1,ex:e});}
+  }
+  return su+sb+sa;
+}
+function curvedArrow(p0,p1,bend,delay=0){
+  const dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+  const c=[(p0[0]+p1[0])/2+nx*bend,(p0[1]+p1[1])/2+ny*bend];
+  let tx=p1[0]-c[0],ty=p1[1]-c[1];const tl=Math.hypot(tx,ty);tx/=tl;ty/=tl;
+  const hl=14,hw=6.5,b=[p1[0]-tx*hl,p1[1]-ty*hl];
+  const pts=`${f1(p1[0])},${f1(p1[1])} ${f1(b[0]-ty*hw)},${f1(b[1]+tx*hw)} ${f1(b[0]+ty*hw)},${f1(b[1]-tx*hw)}`;
+  return `<g class="arrow"><path pathLength="1" style="animation-delay:${delay}s" d="M${f1(p0[0])},${f1(p0[1])} Q${f1(c[0])},${f1(c[1])} ${f1(b[0])},${f1(b[1])}"/><polygon style="animation-delay:${delay+.75}s" points="${pts}"/></g>`;
+}
+function straightArrow(a,b,c=C.ink,w=2.4,both=false){
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,hl=14,hw=6.5;
+  const head=(p,sx)=>{const q=[p[0]-ux*hl*sx,p[1]-uy*hl*sx];return `<polygon points="${f1(p[0])},${f1(p[1])} ${f1(q[0]-uy*hw)},${f1(q[1]+ux*hw)} ${f1(q[0]+uy*hw)},${f1(q[1]-ux*hw)}" fill="${c}"/>`;};
+  const a2=both?[a[0]+ux*hl,a[1]+uy*hl]:a,b2=[b[0]-ux*hl,b[1]-uy*hl];
+  return ln(a2,b2,c,w)+head(b,1)+(both?head(a,-1):'');
+}
+function bracket(x,y,h,side,c=C.ink){const s=side==='l'?1:-1,k=10;
+  return `<path d="M${f1(x+s*k)},${f1(y-h/2)} L${f1(x)},${f1(y-h/2)} L${f1(x)},${f1(y+h/2)} L${f1(x+s*k)},${f1(y+h/2)}" fill="none" stroke="${c}" stroke-width="2.4"/>`;}
+
+/* ============ PPTA-Kette (Valenzstrichformel, Skelett) ============
+   Typen: D = Diamin-Baustein, T = Terephthaloyl-Baustein, A = Anilin (Kappe), Z = Benzoyl (Kappe)
+   Ringe liegen flach, para-Positionen links/rechts. Amid-Verknüpfungen:
+   NH zuerst: N→C nach oben (60°)  |  CO zuerst: C→N nach unten (−60°)  →  Kette bleibt insgesamt gestreckt. */
+const NHside=t=>t==='D'||t==='A';
+function chainLayout(seq,o){
+  const L=o.L, m={atoms:{},bonds:[],under:[]}, info={links:[],rings:[],ends:{}};
+  const pre=o.pre||'', uid=o.uid||seq.map((_,i)=>i), lp=!!o.lp, fsN=o.fs;
+  const A=(id,p,t,c,x={})=>{m.atoms[pre+id]={p,t,c,...x};return pre+id;};
+  const B=(a,b,ord=1,x={})=>m.bonds.push({a,b,o:ord,...x});
+  let xv=o.x0,y=o.y0;
+  const ring=(u,xl,yy)=>{const c=[xl+L,yy],ids=[];
+    for(let k=0;k<6;k++)ids.push(A(`r${u}_${k}`,P(c,60*k,L),'',C.ink));
+    for(let k=0;k<6;k++)B(ids[k],ids[(k+1)%6],k%2===0?2:1,{ring:c});
+    info.rings.push({u,c,left:ids[3],right:ids[0]});return ids;};
+  // linke Endgruppe
+  const first=seq[0], u0=uid[0];
+  const lv=[xv,y];
+  if(o.stubL){ // Wiederholungseinheit: N–H links mit offener Bindung
+    if(NHside(first)){const N=A(`eL_N`,[xv-L,y],'N',C.N,{lp:lp?[90]:[]}),H=A(`eL_H`,P([xv-L,y],240,.78*L),'H',C.H);B(N,H);
+      const s=A('stubL',P([xv-L,y],120,.95*L),'',C.ink);B(N,s);info.ends.L={N,stub:P([xv-L,y],120,.5*L)};info.pendL=N;}
+  }else if(first==='D'){const N=A(`e${u0}L_N`,[xv-L,y],'H₂N',C.N,{anchor:'end',w:1,lp:lp?[90]:[]});info.ends.L={type:'NH2',id:N,p:[xv-L,y]};info.pendL=N;}
+  else if(first==='T'){const Cc=A(`e${u0}L_C`,[xv-L,y],'',C.ink),O=A(`e${u0}L_O`,P([xv-L,y],120,L),'O',C.O,{lp:lp?[60,180]:[]}),Cl=A(`e${u0}L_Cl`,P([xv-L,y],240,L),'Cl',C.Cl,{lp:lp?[150,240,330]:[]});
+    B(Cc,O,2);B(Cc,Cl);info.ends.L={type:'COCl',id:Cc,p:mid([xv-L,y],P([xv-L,y],180,.8*L))};info.pendL=Cc;}
+  else info.ends.L={type:'cap',p:[xv-L*.3,y]};
+  for(let i=0;i<seq.length;i++){
+    const t=seq[i],u=uid[i],ids=ring(u,xv,y);
+    if(info.pendL){B(info.pendL,ids[3]);info.pendL=null;}
+    if(i>0){const lk=info.links[info.links.length-1];B(lk.right,ids[3]);}
+    const R=[xv+2*L,y];
+    if(i<seq.length-1){
+      if(NHside(t)){const Np=[R[0]+L,R[1]],Cp=P(Np,60,L);
+        const N=A(`k${u}_N`,Np,'N',C.N,{lp:lp?[0]:[]}),H=A(`k${u}_H`,P(Np,300,.78*L),'H',C.H),Cc=A(`k${u}_C`,Cp,'',C.ink),O=A(`k${u}_O`,P(Cp,120,L),'O',C.O,{lp:lp?[60,180]:[]});
+        B(ids[0],N);B(N,H);B(N,Cc);B(Cc,O,2);
+        info.links.push({u,kind:'NHCO',N,H,C:Cc,O,Hp:m.atoms[H].p,Op:m.atoms[O].p,right:Cc,mid:mid(Np,Cp)});
+        xv=Cp[0]+L;y=Cp[1];
+      }else{const Cp=[R[0]+L,R[1]],Np=P(Cp,-60,L);
+        const Cc=A(`k${u}_C`,Cp,'',C.ink),O=A(`k${u}_O`,P(Cp,60,L),'O',C.O,{lp:lp?[0,120]:[]}),N=A(`k${u}_N`,Np,'N',C.N,{lp:lp?[180]:[]}),H=A(`k${u}_H`,P(Np,240,.78*L),'H',C.H);
+        B(ids[0],Cc);B(Cc,O,2);B(Cc,N);B(N,H);
+        info.links.push({u,kind:'CONH',N,H,C:Cc,O,Hp:m.atoms[H].p,Op:m.atoms[O].p,right:N,mid:mid(Cp,Np)});
+        xv=Np[0]+L;y=Np[1];
+      }
+    }else{
+      const uN=u;
+      if(o.stubR){ if(!NHside(t)){const Cp=[R[0]+L,R[1]];const Cc=A('eR_C',Cp,'',C.ink),O=A('eR_O',P(Cp,60,L),'O',C.O,{lp:lp?[0,120]:[]}),s=A('stubR',P(Cp,-60,.95*L),'',C.ink);
+          B(ids[0],Cc);B(Cc,O,2);B(Cc,s);info.ends.R={stub:P(Cp,-60,.5*L)};}}
+      else if(t==='D'){const N=A(`e${uN}R_N`,[R[0]+L,R[1]],'NH₂',C.N,{anchor:'start',w:1,lp:lp?[90]:[]});B(ids[0],N);info.ends.R={type:'NH2',id:N,p:[R[0]+L,R[1]]};}
+      else if(t==='T'){const Cp=[R[0]+L,R[1]];const Cc=A(`e${uN}R_C`,Cp,'',C.ink),O=A(`e${uN}R_O`,P(Cp,60,L),'O',C.O,{lp:lp?[0,120]:[]}),Cl=A(`e${uN}R_Cl`,P(Cp,-60,L),'Cl',C.Cl,{lp:lp?[30,-60,210]:[]});
+        B(ids[0],Cc);B(Cc,O,2);B(Cc,Cl);info.ends.R={type:'COCl',id:Cc,p:mid(Cp,P(Cp,0,.8*L))};}
+      else info.ends.R={type:'cap',p:[R[0]+L*.3,R[1]]};
+      info.xr=R[0];
+    }
+  }
+  return {m,info};
+}
+function chainWidth(seq,L){return seq.length*2*L+(seq.length-1)*2.5*L;}
+
+/* ================= Szenen-Infrastruktur ================= */
+const svgA=$('#gA'),svgB=$('#gB'),svgTop=$('#gTop');
+let raf=null;
+function anim(dur,fn,done){cancelAnimationFrame(raf);if(S.reduced||dur<=0){fn(1);done&&done();return;}
+  const t0=performance.now();const tick=now=>{const t=clamp((now-t0)/dur,0,1);fn(t);if(t<1)raf=requestAnimationFrame(tick);else done&&done();};raf=requestAnimationFrame(tick);}
+function setLens(html){svgA.innerHTML=html;svgA.style.opacity=1;svgA.removeAttribute('transform');svgB.innerHTML='';svgTop.innerHTML='';}
+function crossTo(html,top=''){ // weiche Überblendung
+  svgB.innerHTML=svgA.innerHTML;svgB.style.transition='none';svgB.style.opacity=1;
+  svgA.style.transition='none';svgA.style.opacity=0;svgA.innerHTML=html;svgTop.innerHTML=top;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{svgA.style.transition='';svgB.style.transition='';svgA.style.opacity=1;svgB.style.opacity=0;}));
+}
+/* Tween zwischen zwei Molekülzuständen (gleiche Atom-IDs wandern) */
+let lastMol=null;
+function tweenMol(from,to,dur,o,after){
+  if(!from){svgA.innerHTML=renderMol(to,o);lastMol=to;after&&after();return;}
+  anim(dur,t=>{
+    const e=ease(t),m={atoms:{},bonds:[],under:t<.5?from.under:to.under};
+    const ids=new Set([...Object.keys(from.atoms),...Object.keys(to.atoms)]);
+    for(const id of ids){const a=from.atoms[id],b=to.atoms[id];
+      if(a&&b)m.atoms[id]={...(e<.5?a:b),p:[lerp(a.p[0],b.p[0],e),lerp(a.p[1],b.p[1],e)],op:lerp(a.op??1,b.op??1,e)};
+      else if(a)m.atoms[id]={...a,op:(a.op??1)*(1-e)};else m.atoms[id]={...b,op:(b.op??1)*e};}
+    const key=x=>x.a+'|'+x.b,fb=new Map(from.bonds.map(x=>[key(x),x])),tb=new Map(to.bonds.map(x=>[key(x),x]));
+    for(const [k,x] of fb){if(tb.has(k))m.bonds.push(e<.5?x:tb.get(k));else m.bonds.push({...x,op:(x.op??1)*(1-e)});}
+    for(const [k,x] of tb)if(!fb.has(k))m.bonds.push({...x,op:(x.op??1)*e});
+    svgA.innerHTML=renderMol(m,o);
+  },()=>{lastMol=to;after&&after();});
+}
+
+/* ================= Ebene 0 / 4a: Zoom Weste → Ketten ================= */
+function weaveSVG(o={}){ // Draufsicht Gewebe (Leinwandbindung), optional verformt
+  const sp=o.sp||46,w=o.w||34,W=o.W||1140,H=o.H||700,x0=o.x0||0,y0=o.y0||0,cx=o.cx??W/2,cy=o.cy??H/2;
+  const disp=o.disp||(()=>[0,0]),hl=o.hl||null;
+  const nx=Math.ceil(W/sp)+2,ny=Math.ceil(H/sp)+2,ox=cx-Math.floor(nx/2)*sp,oy=cy-Math.floor(ny/2)*sp;
+  const vPts=i=>{const pts=[];for(let y=-sp;y<=H+sp;y+=12){const x=ox+i*sp,d=disp(x,y,'v');pts.push([x+d[0],y+d[1]]);}return pts;};
+  const hPts=j=>{const pts=[];for(let x=-sp;x<=W+sp;x+=12){const y=oy+j*sp,d=disp(x,y,'h');pts.push([x+d[0],y+d[1]]);}return pts;};
+  const pl=pts=>'M'+pts.map(p=>f1(p[0]+x0)+','+f1(p[1]+y0)).join('L');
+  const yarn=(d,col)=>`<path d="${d}" fill="none" stroke="#9c7d2a" stroke-width="${w+3}" stroke-linecap="butt"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"/>`;
+  let s='';const V=[],Hh=[];
+  for(let i=0;i<nx;i++){V[i]=vPts(i);s+=yarn(pl(V[i]),C.aramid);}
+  for(let j=0;j<ny;j++){Hh[j]=hPts(j);s+=yarn(pl(Hh[j]),'#e2c25e');}
+  // Kreuzungen, an denen der Kettfaden oben liegt
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)if((i+j)%2===0){
+    const y=oy+j*sp,k=Math.round((y+sp)/12),seg=V[i].slice(Math.max(0,k-3),k+4);
+    s+=`<path d="${pl(seg)}" fill="none" stroke="#9c7d2a" stroke-width="${w+3}"/><path d="${pl(seg)}" fill="none" stroke="${C.aramid}" stroke-width="${w}"/>`;
+  }
+  // Filamentstruktur andeuten
+  for(let j=0;j<ny;j++)s+=`<path d="${pl(Hh[j].map(p=>[p[0],p[1]-w/4]))}" fill="none" stroke="#b9962f" stroke-width="1" opacity=".55"/><path d="${pl(Hh[j].map(p=>[p[0],p[1]+w/4]))}" fill="none" stroke="#b9962f" stroke-width="1" opacity=".55"/>`;
+  if(hl)s+=hl(V,Hh,pl,{ox,oy,sp,nx,ny});
+  return s;
+}
+function vestSVG(){
+  return `<path d="M450,95 L520,95 Q570,150 620,95 L690,95 L705,190 Q760,215 770,270 L770,610 Q570,650 370,610 L370,270 Q380,215 435,190 Z" fill="#111" stroke="#cfcfcd" stroke-width="2"/>
+  <path d="M520,95 Q570,150 620,95" fill="none" stroke="#cfcfcd" stroke-width="2"/>
+  <path d="M435,190 L435,600 M705,190 L705,600" stroke="#444" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <rect x="380" y="430" width="380" height="14" fill="#222"/>
+  <rect x="499" y="306" width="142" height="88" fill="${C.aramid}" stroke="#ff6a13" stroke-width="2.5"/>
+  <rect x="499" y="306" width="142" height="88" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 4"/>
+  ${txt(570,660,'Schutzweste · schematisch',{fs:20,c:C.soft})}`;
+}
+function yarnSVG(){ // Garn aus parallelen Filamenten
+  let s=`<rect x="-200" y="150" width="1540" height="400" fill="#15130b"/>`;
+  for(let k=0;k<17;k++){const y=168+k*22.5;const r=10;
+    s+=`<rect x="-200" y="${y}" width="1540" height="${r*1.7}" rx="${r}" fill="${C.aramid}" stroke="#9c7d2a" stroke-width="1.5"/>`+
+      `<line x1="-200" y1="${y+5}" x2="1340" y2="${y+5}" stroke="#f3dc8f" stroke-width="2"/>`;}
+  s+=`<rect x="499" y="306" width="142" height="88" fill="none" stroke="#ff6a13" stroke-width="2.5"/>`;
+  s+=straightArrow([150,620],[990,620],C.ink,2.4,true)+txt(570,650,'Faserachse',{fs:20,c:C.soft});
+  return s;
+}
+function bundleSVG(o={}){ // ausgerichtete Ketten, statisch (für Zoom)
+  return zugScene({f:0,dir:'par',L:15,rows:6,y0:o.y0||150,hbOn:true,static:true}).svg;
+}
+const ZL=[{name:'Weste',f:vestSVG},{name:'Gewebe aus Garnen',f:()=>weaveSVG()+`<rect x="499" y="306" width="142" height="88" fill="none" stroke="#ff6a13" stroke-width="2.5"/>`},
+  {name:'Garn aus vielen Filamenten',f:yarnSVG},{name:'PPTA-Ketten entlang der Faserachse',f:()=>bundleSVG()}];
+let zoomCache=null;
+function zoomRender(z){
+  if(!zoomCache)zoomCache=ZL.map(l=>l.f());
+  let s='';
+  for(let i=0;i<ZL.length;i++){
+    const sc=Math.pow(8,z-i);
+    let op=1; if(i>0)op*=sstep(i-.75,i-.3,z); if(i<ZL.length-1)op*=1-sstep(i+.45,i+.9,z);
+    if(op<.01)continue;
+    s+=`<g opacity="${f1(op*100)/100}" transform="translate(570 350) scale(${sc.toFixed(4)}) translate(-570 -350)">${zoomCache[i]}</g>`;
+  }
+  svgA.innerHTML=s;
+  const k=clamp(Math.round(z),0,3);$('#lensNote').textContent='Ebene: '+ZL[k].name+' · Schema';
+}
+
+/* ================= Ebene 1: Synthese ================= */
+const ML=82, MFS=30;
+function mechState(k){
+  const m={atoms:{},bonds:[],under:[]},arrows=[],top=[];
+  const A=(id,p,t,c,x={})=>m.atoms[id]={p,t,c,...x}, B=(a,b,o=1,x={})=>m.bonds.push({a,b,o,...x});
+  const Cc=[640,400];
+  if(k<=3){
+    const N=[330,400];
+    A('N',N,'N',C.N,{lp:[0]});A('Ar1',P(N,180,ML),'Ar′',C.soft,{w:2});A('Ha',P(N,105,.8*ML),'H',C.H);A('Hb',P(N,255,.8*ML),'H',C.H);
+    A('C',Cc,'',C.ink,{d:'δ+',da:30,dc:C.arr});A('O',P(Cc,90,ML),'O',C.O,{lp:[30,150],d:'δ−',da:90,dc:C.arr});
+    A('Cl',P(Cc,-30,ML),'Cl',C.Cl,{lp:[-30,60,240]});A('Ar2',P(Cc,210,ML),'Ar',C.soft,{w:2});
+    B('N','Ar1');B('N','Ha');B('N','Hb');B('C','O',2);B('C','Cl');B('C','Ar2');
+    if(k===3){arrows.push(curvedArrow(P(N,0,MFS*1.05),P(Cc,170,14),-70,0));
+      arrows.push(curvedArrow(mid(Cc,P(Cc,90,ML)).map((v,i)=>v+(i?0:7)),P(P(Cc,90,ML),-15,24),22,.9));}
+    
+    top.push(txt(330,560,'Nukleophil',{fs:18,c:C.N})+txt(640,560,'Elektrophil',{fs:18,c:C.Cl}));
+  }else{
+    const N=P(Cc,180,ML);
+    const amideFinal=k>=6;
+    A('C',Cc,'',C.ink);
+    A('Ar1',P(N,180,ML),'Ar′',C.soft,{w:2});A('Hb',P(N,255,.8*ML),'H',C.H);
+    if(k<=5){
+      A('N',N,'N',C.N,{q:'+',qa:50});A('Ha',P(N,105,.8*ML),'H',C.H);
+      A('O',P(Cc,80,ML),'O',C.O,{lp:[-10,90,190],q:'−',qa:140});
+      A('Cl',P(Cc,-20,ML),'Cl',C.Cl,{lp:[70,-20,-110]});A('Ar2',P(Cc,-110,ML),'Ar',C.soft,{w:2});
+      B('N','Ar1');B('N','Ha');B('N','Hb');B('C','N');B('C','O');B('C','Cl',1,{st:'wedge'});B('C','Ar2',1,{st:'hash'});
+      if(k===5){const O=P(Cc,80,ML),Cl=P(Cc,-20,ML);
+        arrows.push(curvedArrow(P(O,180,MFS*1.05),mid(Cc,O,.45).map((v,i)=>v+(i?0:-9)),-26,0));
+        arrows.push(curvedArrow(mid(Cc,Cl).map((v,i)=>v+(i?-6:0)),P(Cl,40,MFS*1.05),-30,.9));}
+      top.push(txt(640,590,k===4?'Tetraedrisches Zwischenprodukt':'Eliminierung',{fs:19,c:C.soft}));
+    }else{
+      const Bp=[430,240],Ha6=P(N,105,.8*ML);
+      A('O',P(Cc,60,ML),'O',C.O,{lp:[0,120]});A('Ar2',P(Cc,-60,ML),'Ar',C.soft,{w:2});
+      A('Cl',[930,320],'Cl',C.Cl,{lp:[0,90,180,270],q:'−',qa:45});
+      B('N','Ar1');B('N','Hb');B('C','N');B('C','O',2);B('C','Ar2');
+      if(k===6){A('N',N,'N',C.N,{q:'+',qa:50});A('Ha',Ha6,'H',C.H);B('N','Ha');
+        A('B',P(Ha6,140,110),'B',C.soft,{lp:[-40]});
+        arrows.push(curvedArrow(P(P(Ha6,140,110),-40,MFS*1.1),P(Ha6,140,16),18,0));
+        arrows.push(curvedArrow(mid(N,Ha6),P(N,150,MFS*.95),-26,.9));
+        top.push(txt(P(Ha6,140,110)[0],P(Ha6,140,110)[1]-40,'Base',{fs:16,c:C.soft}));
+      }else{A('N',N,'N',C.N,{lp:[105]});const Bq=P(Ha6,140,110);A('B',Bq,'B',C.soft,{q:'+',qa:120});A('Ha',P(Bq,-40,.75*ML),'H',C.H);B('B','Ha');}
+      top.push(txt(640,590,k===6?'Deprotonierung':'Amid (Carbonsäureamid)',{fs:19,c:C.soft}));
+      if(k===7){top.push(txt(570,655,'Ar′–NH₂ + Cl–CO–Ar  ⟶  Ar′–NH–CO–Ar + HCl',{fs:24,c:C.ink,fw:300})+txt(570,684,'formale Bilanz · H⁺ und Cl⁻ verbleiben im Reaktionsmedium (Base / Lösungsmittel)',{fs:15,c:C.soft}));}
+    }
+  }
+  top.push(txt(570,70,'Nukleophile Acylsubstitution · Addition – Eliminierung',{fs:18,c:C.arr}));
+  return {m,arrows:arrows.join(''),top:top.join('')};
+}
+function monomerSVG(){
+  const L=44;
+  const d=chainLayout(['D'],{x0:220,y0:330,L,lp:true,pre:'m1'}), t=chainLayout(['T'],{x0:760,y0:330,L,lp:true,pre:'m2'});
+  let s=`<rect x="120" y="270" width="110" height="120" rx="16" fill="${C.N}" opacity=".09"/><rect x="300" y="270" width="110" height="120" rx="16" fill="${C.N}" opacity=".09"/>`+
+    `<rect x="640" y="250" width="125" height="160" rx="16" fill="${C.Cl}" opacity=".09"/><rect x="842" y="250" width="125" height="160" rx="16" fill="${C.Cl}" opacity=".09"/>`;
+  s+=renderMol(d.m,{fs:22})+renderMol(t.m,{fs:22});
+  s+=txt(264,460,'p-Phenylendiamin',{fs:21})+txt(264,486,'Benzol-1,4-diamin',{fs:16,c:C.soft});
+  s+=txt(804,460,'Terephthalsäuredichlorid',{fs:21})+txt(804,486,'Benzol-1,4-dicarbonyldichlorid',{fs:16,c:C.soft});
+  s+=txt(264,220,'2 × Aminogruppe',{fs:17,c:C.N})+txt(804,220,'2 × Acylchloridgruppe',{fs:17,c:C.Cl});
+  s+=txt(534,345,'+',{fs:36,c:C.soft});
+  s+=`<rect x="349" y="290" width="70" height="90" rx="10" fill="none" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="636" y="252" width="80" height="150" rx="10" fill="none" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+  return s;
+}
+/* Kettenwachstum (Schritt 8) */
+const G={seq:[],uid:[],next:0,side:'R',capL:false,capR:false,msg:''};
+function gReset(){G.seq=['D','T'];G.uid=[0,1];G.next=2;G.side='R';G.msg='';}
+function endType(side){const t=side==='L'?G.seq[0]:G.seq[G.seq.length-1];return t==='D'?'NH2':t==='T'?'COCl':'cap';}
+function gLayout(){
+  const n=G.seq.length,L=clamp(1000/(n*4.5),12,34),wid=chainWidth(G.seq,L);
+  const x0=570-wid/2,y0=360+.433*L;
+  const r=chainLayout(G.seq,{x0,y0,L,uid:G.uid,lp:false,pre:'g'});
+  for(const side of ['L','R']){const e=r.info.ends[side];
+    if(e.type==='NH2')r.m.under.push(`<circle cx="${f1(e.p[0]+(side==='L'?-L*.2:L*.2))}" cy="${f1(e.p[1])}" r="${f1(L*1.15)}" fill="${C.N}" opacity=".14"/>`);
+    if(e.type==='COCl')r.m.under.push(`<circle cx="${f1(e.p[0])}" cy="${f1(e.p[1])}" r="${f1(L*1.55)}" fill="${C.Cl}" opacity=".14"/>`);}
+  return {r,L};
+}
+function gTop(info){
+  let s=txt(570,140,G.msg||'Jedes Kettenende trägt noch eine reaktive Gruppe',{fs:20,c:C.soft});
+  for(const side of ['L','R']){const e=info.ends[side];const x=side==='L'?100:1040;
+    const lab=e.type==='NH2'?['reaktiv','–NH₂',C.N]:e.type==='COCl'?['reaktiv','–COCl',C.Cl]:['blockiert','kein Partner',C.mute];
+    s+=txt(x,560,lab[1],{fs:20,c:lab[2]})+txt(x,584,lab[0],{fs:15,c:C.soft});}
+  s+=txt(570,640,`${G.seq.filter(t=>t==='D'||t==='T').length} Monomere · ${Math.max(0,G.seq.length-1)} Amidbindungen · formal ${Math.max(0,G.seq.length-1)} HCl`,{fs:17,c:C.soft});
+  return s;
+}
+function gRender(anim=true,floatAt=null){
+  const {r,L}=gLayout();
+  tweenMol(anim?lastMol:null,r.m,650,{fs:clamp(L*.72,10,22),bw:clamp(L/14,1.4,2.4)},()=>{
+    let top=gTop(r.info);
+    if(floatAt){const lk=floatAt==='L'?r.info.links[0]:r.info.links[r.info.links.length-1];
+      if(lk)top+=`<g class="floatup">${txt(lk.mid[0],lk.mid[1]-L*2,'+ HCl',{fs:20,c:C.Cl,fw:600})}</g>`;}
+    svgTop.innerHTML=top;});
+  svgTop.innerHTML=gTop(r.info);
+  updGrowBtns();
+}
+function gAdd(){
+  const can=s=>endType(s)!=='cap';
+  let side=G.side; if(!can(side))side=side==='R'?'L':'R'; if(!can(side))return;
+  const et=endType(side),nt=et==='NH2'?'T':'D';
+  if(side==='R'){G.seq.push(nt);G.uid.push(G.next++);}else{G.seq.unshift(nt);G.uid.unshift(G.next++);}
+  G.side=side==='R'?'L':'R';G.msg='Neue Amidbindung – das neue Ende ist wieder reaktiv';
+  gRender(true,side);
+}
+function gCap(){
+  let side=G.side; if(endType(side)==='cap')side=side==='R'?'L':'R'; if(endType(side)==='cap')return;
+  const et=endType(side),ct=et==='COCl'?'A':'Z';
+  if(side==='R'){G.seq.push(ct);G.uid.push(G.next++);}else{G.seq.unshift(ct);G.uid.unshift(G.next++);}
+  G.side=side==='R'?'L':'R';
+  G.msg=ct==='A'?'Anilin (monofunktionell) schließt dieses Ende ab':'Benzoylchlorid (monofunktionell) schließt dieses Ende ab';
+  gRender(true,side);
+}
+function updGrowBtns(){const a=$('#gAdd'),c=$('#gCap');if(!a)return;const ok=endType('L')!=='cap'||endType('R')!=='cap';a.disabled=!ok;c.disabled=!ok;}
+function repeatSVG(){
+  // Lehrbuchübliche Darstellung: Rückgrat waagerecht, N–H nach unten, C=O nach oben
+  const L=46,y=360,x0=570-5.5*L,m={atoms:{},bonds:[]};
+  const A=(id,p,t,c,x={})=>m.atoms[id]={p,t,c,...x},B=(a,b,o=1,x={})=>m.bonds.push({a,b,o,...x});
+  let x=x0;A('sL',[x,y],'');x+=L;
+  A('N1',[x,y],'N',C.N,{lp:[90]});A('H1',[x,y+.8*L],'H',C.H);B('sL','N1');B('N1','H1');
+  const ring=(id,xl)=>{const c=[xl+L,y],ids=[];for(let k=0;k<6;k++){ids.push(id+k);A(id+k,P(c,60*k,L),'');}
+    for(let k=0;k<6;k++)B(ids[k],ids[(k+1)%6],k%2===0?2:1,{ring:c});return ids;};
+  x+=L;const r1=ring('a',x);B('N1',r1[3]);x+=2*L;
+  x+=L;A('N2',[x,y],'N',C.N,{lp:[90]});A('H2',[x,y+.8*L],'H',C.H);B(r1[0],'N2');B('N2','H2');
+  x+=L;A('C1',[x,y],'');A('O1',[x,y-L],'O',C.O,{lp:[30,150]});B('N2','C1');B('C1','O1',2);
+  x+=L;const r2=ring('b',x);B('C1',r2[3]);x+=2*L;
+  x+=L;A('C2',[x,y],'');A('O2',[x,y-L],'O',C.O,{lp:[30,150]});B(r2[0],'C2');B('C2','O2',2);
+  x+=L;A('sR',[x,y],'');B('C2','sR');
+  let s=renderMol(m,{fs:22});
+  s+=bracket(x0+.45*L,y,3.4*L,'l')+bracket(x-.45*L,y,3.4*L,'r');
+  s+=txt(x-.45*L+10,y+1.7*L+10,'n',{fs:28,a:'start',it:1});
+  s+=txt(570,150,'Poly(p-phenylenterephthalamid) · PPTA',{fs:24,fw:300});
+  s+=txt(x0+3*L,y+2.6*L,'aus dem Diamin',{fs:15,c:C.N})+txt(x0+8*L,y+2.6*L,'aus dem Säuredichlorid',{fs:15,c:C.Cl});
+  s+=txt(570,560,'n H₂N–C₆H₄–NH₂  +  n ClOC–C₆H₄–COCl  ⟶  [–NH–C₆H₄–NH–CO–C₆H₄–CO–]ₙ  +  2n HCl',{fs:21,fw:300});
+  s+=txt(570,592,'Polykondensation · Endgruppen vernachlässigt · HCl formal (im Medium gebunden)',{fs:15,c:C.soft});
+  return s;
+}
+const SYN=[
+  {t:'Monomere',p:'Zwei bifunktionelle Bausteine: zwei Aminogruppen gegenüber zwei Acylchloridgruppen.',terms:[['Aminogruppe','n'],['Acylchlorid',''],['bifunktionell','']]},
+  {t:'Zoom auf eine Reaktionsstelle',p:'Freies Elektronenpaar am N (Nukleophil) trifft auf den positiv polarisierten Carbonyl-C (Elektrophil).',terms:[['Nukleophil','n'],['Elektrophil δ+','a']]},
+  {t:'Nukleophiler Angriff',p:'Das Elektronenpaar des N bildet die neue C–N-Bindung; die π-Elektronen der C=O-Bindung gehen zum O.',terms:[['Elektronenpaarpfeil','a'],['Addition','']]},
+  {t:'Tetraedrisches Zwischenprodukt',p:'C ist jetzt vierbindig (sp³). Formalladungen: N⁺ und O⁻ – insgesamt neutral.',terms:[['sp³','' ],['N⁺ / O⁻','o']]},
+  {t:'Chlorid tritt aus',p:'Ein Elektronenpaar des O⁻ bildet die C=O-Bindung zurück; Chlorid verlässt als gute Abgangsgruppe das Molekül.',terms:[['Eliminierung',''],['Abgangsgruppe Cl⁻','']]},
+  {t:'Deprotonierung',p:'Eine Base nimmt das Proton vom N⁺ auf; das Elektronenpaar der N–H-Bindung bleibt am N.',terms:[['Base',''],['Protonenübergang','a']]},
+  {t:'Amidbindung + Bilanz',p:'Es entsteht eine Amidgruppe. Formal wird HCl abgespalten: Kondensationsreaktion.',terms:[['Amid','n'],['HCl (formal)','']]},
+  {t:'Bifunktionell → Kette',p:'Nach jeder Verknüpfung trägt das neue Kettenende wieder eine reaktive Gruppe. Ein monofunktioneller Baustein beendet das Wachstum an diesem Ende.',terms:[['Polykondensation',''],['Stufenwachstum','']],ctrl:'grow'},
+  {t:'Wiederholungseinheit',p:'Klammern umschließen die Einheit; die Bindungen ragen durch die Klammern. n: Anzahl der Einheiten.',terms:[['PPTA',''],['Polyamid (Aramid)','n']]}
+];
+let synStep=0;
+function synShow(k,prev){
+  const st=k+1;
+  $('#lensNote').textContent=st===1?'Valenzstrichformeln · Ring-H nicht gezeichnet':st<=7?'Ar′, Ar: Rest der Monomere':'Schema · freie Elektronenpaare in der Kette nicht gezeichnet';
+  if(st===1){lastMol=null;cancelAnimationFrame(raf);crossTo(monomerSVG());return;}
+  if(st===2&&prev===0&&!S.reduced){ // Zoom aus dem Monomerbild heraus
+    svgB.innerHTML=svgA.innerHTML;svgB.style.transition='none';svgB.style.opacity=1;svgA.innerHTML='';svgTop.innerHTML='';
+    anim(1100,t=>{const e=ease(t),sc=1+2.2*e,fx=lerp(570,530,e);svgB.setAttribute('transform',`translate(${570} ${350}) scale(${sc}) translate(${-fx} ${-350})`);svgB.style.opacity=1-sstep(.4,1,t);},
+      ()=>{svgB.removeAttribute('transform');svgB.innerHTML='';const s=mechState(2);lastMol=s.m;svgA.style.opacity=1;svgA.innerHTML=`<g class="fadein">${renderMol(s.m,{fs:MFS})}</g>`;svgTop.innerHTML=`<g class="fadein">${s.top}</g>`;});
+    return;
+  }
+  if(st>=2&&st<=7){
+    const s=mechState(st);svgB.innerHTML='';svgA.style.opacity=1;
+    const from=(prev>=1&&prev<=6)?lastMol:null; svgTop.innerHTML='';
+    if(!from){svgA.innerHTML=renderMol(s.m,{fs:MFS});lastMol=s.m;svgTop.innerHTML=s.top+s.arrows;return;}
+    tweenMol(from,s.m,800,{fs:MFS},()=>{svgTop.innerHTML=s.top+s.arrows;});
+    return;
+  }
+  if(st===8){cancelAnimationFrame(raf);gReset();lastMol=null;svgB.innerHTML='';svgA.style.opacity=1;svgA.innerHTML='';gRender(false);return;}
+  if(st===9){lastMol=null;cancelAnimationFrame(raf);crossTo(repeatSVG());}
+}
+
+/* ================= Ebene 2: Struktur ================= */
+let strSub=0,strUnlocked=0,strB=0,metaOn=false,hbOn=true;
+function metaSchema(x,y,r,kind,n,d0){
+  let s='',p=[x,y],d=d0,sgn=1;
+  for(let i=0;i<n;i++){
+    const c=P(p,d,r);
+    let pts=[];for(let k=0;k<6;k++)pts.push(P(c,d+180+60*k,r));
+    s+=`<polygon points="${pts.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="none" stroke="${C.ink}" stroke-width="2"/>`;
+    const ex=kind==='para'?P(c,d,r):P(c,d+60*sgn,r); const nd=kind==='para'?d:d+60*sgn;
+    const q=P(ex,nd,r*1.4); s+=ln(ex,q,C.ink,2);
+    s+=`<circle cx="${f1(ex[0])}" cy="${f1(ex[1])}" r="4" fill="${C.arr}"/><circle cx="${f1(pts[0][0])}" cy="${f1(pts[0][1])}" r="4" fill="${C.arr}"/>`;
+    p=q;d=nd;sgn=-sgn;
+  }
+  return s;
+}
+function strA(){
+  const L=30,seq=['D','T','D','T','D'],wid=chainWidth(seq,L),x0=570-wid/2,y0=metaOn?250:330;
+  const r=chainLayout(seq,{x0,y0,L,lp:false,pre:'sa'});
+  let s=`<rect x="${f1(x0-L*1.6)}" y="${f1(y0-L*1.9)}" width="${f1(wid+L*3.2)}" height="${f1(L*2.9)}" rx="${f1(L*1.4)}" fill="${C.load}" opacity=".13"/>`;
+  s+=renderMol(r.m,{fs:20});
+  for(const rg of r.info.rings){const a=r.m.atoms[rg.left].p,b=r.m.atoms[rg.right].p;
+    s+=`<circle cx="${f1(a[0])}" cy="${f1(a[1])}" r="5" fill="${C.arr}"/><circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="5" fill="${C.arr}"/>`;}
+  s+=straightArrow([x0-L*1.2,y0+L*2.3],[x0+wid+L*1.2,y0+L*2.3],C.load,2.4,true)+txt(570,y0+L*2.3+28,'gestreckter Kettenverlauf',{fs:18,c:C.load});
+  s+=txt(570,y0-L*2.6,'Verknüpfung in 1,4-Stellung (para) an jedem Ring',{fs:18,c:C.arr});
+  if(metaOn){
+    s+=ln([90,480],[1050,480],'#333',1.5);
+    s+=txt(300,515,'para (1,4): Bindungen gegenüber',{fs:16,c:C.soft})+txt(820,515,'meta (1,3): 120° versetzt',{fs:16,c:C.soft});
+    s+=metaSchema(120,600,22,'para',4,0)+metaSchema(640,600,22,'meta',4,-30);
+    s+=txt(570,672,'nur Gerüstschema · Vergleich',{fs:14,c:C.soft});
+  }
+  return s;
+}
+function amideMol(x,form,L){
+  const m={atoms:{},bonds:[]};const A=(id,p,t,c,o={})=>m.atoms[id]={p,t,c,...o},B=(a,b,o=1,x={})=>m.bonds.push({a,b,o,...x});
+  const N=[x-L*.25,330],Cc=P(N,60,L);
+  A('Ar1',P(N,180,L),'Ar′',C.soft,{w:2});A('Ar2',P(Cc,0,L),'Ar',C.soft,{w:2});A('H',P(N,300,.8*L),'H',C.H);
+  if(form==='L'){A('N',N,'N',C.N,{lp:[0]});A('C',Cc,'');A('O',P(Cc,120,L),'O',C.O,{lp:[60,180]});B('N','C');B('C','O',2);}
+  else if(form==='R'){A('N',N,'N',C.N,{q:'+',qa:0});A('C',Cc,'');A('O',P(Cc,120,L),'O',C.O,{lp:[30,120,210],q:'−',qa:-15});B('N','C',2);B('C','O');}
+  else {A('N',N,'N',C.N,{d:'δ+',da:0,dc:C.arr});A('C',Cc,'');A('O',P(Cc,120,L),'O',C.O,{d:'δ−',da:20,dc:C.arr});B('N','C',1.5);B('C','O',1.5);}
+  B('N','Ar1');B('N','H');B('C','Ar2');
+  return {m,N,Cc,O:P(Cc,120,L)};
+}
+function strBsvg(){
+  const L=66;let s='';
+  const l=amideMol(330,'L',L);s+=renderMol(l.m,{fs:26});
+  if(strB>=0)s+=curvedArrow(P(l.N,0,26),mid(l.N,l.Cc,.55).map((v,i)=>v+(i?0:8)),-32,0)+curvedArrow(mid(l.Cc,l.O).map((v,i)=>v+(i?-4:4)),P(l.O,30,26),-24,.9);
+  if(strB>=1){const r=amideMol(800,'R',L);s+=`<g class="fadein">${renderMol(r.m,{fs:26})}</g>`;
+    s+=`<g class="fadein">${straightArrow([500,300],[610,300],C.ink,2.4,true)}</g>`;
+    s+=bracket(150,295,250,'l')+bracket(990,295,250,'r');
+    s+=txt(330,465,'Grenzstruktur 1',{fs:16,c:C.soft})+txt(800,465,'Grenzstruktur 2',{fs:16,c:C.soft});
+    s+=txt(555,270,'Mesomeriepfeil',{fs:14,c:C.soft});}
+  if(strB>=2){const h=amideMol(570,'H',52);
+    const sh=renderMol({atoms:Object.fromEntries(Object.entries(h.m.atoms).map(([k,a])=>[k,{...a,p:[a.p[0],a.p[1]+250]}])),bonds:h.m.bonds},{fs:22});
+    s+=`<g class="fadein">${sh}`;
+    s+=txt(720,565,'C–N: partielle Doppelbindung',{fs:18,a:'start',fw:300})+txt(720,592,'→ Amidgruppe planar',{fs:18,a:'start',fw:300,c:C.arr})+txt(720,619,'→ Rotation um C–N gehemmt',{fs:18,a:'start',fw:300,c:C.arr});
+    s+=txt(300,590,'reales Molekül (Hybrid)',{fs:16,c:C.soft});
+    s+='</g>';}
+  return s;
+}
+function strCsvg(){
+  const r=hbChains({L:26,rows:3,ncol:9,y0:180,x0:70,breaks:[],hb:hbOn,label:true});
+  let s=r.svg;
+  s+=`<g transform="translate(250 640)">${ln([0,0],[60,0],C.ink,3)}${txt(72,6,'Atombindung (kovalent) entlang der Kette',{fs:16,a:'start'})}${ln([420,0],[480,0],C.hb,2.6,'stroke-dasharray="2 6"')}${txt(492,6,'Wasserstoffbrücke N–H···O=C',{fs:16,a:'start',c:C.hb})}</g>`;
+  return s;
+}
+/* Mehrere Ketten mit H-Brücken (Ebene 2c, 3, Zoom) */
+function hbChains(o){
+  const L=o.L,nrow=o.rows,pitch=4.5*L,D=3.75*L;
+  const allLinks=[],m={atoms:{},bonds:[],under:[]};
+  const rowsInfo=[];
+  for(let r=0;r<nrow;r++){
+    const y=o.y0+r*D, br=(o.breaks&&o.breaks[r])||[];
+    // Segmente zwischen Lücken (Lücke = ausgelassener T-Ring zwischen zwei D-Ringen)
+    let segs=[],start=o.i0??0,end=(o.i0??0)+o.ncol-1;
+    for(const b of br){segs.push([start,b-1]);start=b+1;} segs.push([start,end]);
+    const info={links:{},ends:[]};
+    segs.forEach((sg,si)=>{
+      const [a,b]=sg;if(b<a)return;
+      const seq=[];for(let i=a;i<=b;i++)seq.push(i%2===0?'D':'T');
+      const ya=y-(a%2?.866*L:0);
+      const c=chainLayout(seq,{x0:o.x0+a*pitch,y0:ya,L,lp:false,pre:`h${r}_${si}_`,uid:seq.map((_,k)=>a+k)});
+      Object.assign(m.atoms,c.m.atoms);m.bonds.push(...c.m.bonds);
+      c.info.links.forEach(lk=>{info.links[lk.u]=lk;});
+      info.ends.push(c.info.ends.L.p,c.info.ends.R.p);
+    });
+    rowsInfo.push(info);
+  }
+  const hbs=[];
+  if(o.hb!==false)for(let r=0;r<nrow-1;r++){const up=rowsInfo[r],dn=rowsInfo[r+1];
+    for(const u in up.links){if(!dn.links[u])continue;hbs.push({r,u:+u,H:up.links[u].H,O:dn.links[u].O});}}
+  return {m,hbs,rowsInfo,L,svg:(()=>{const mm={...m,bonds:[...m.bonds,...hbs.map(h=>({a:h.H,b:h.O,st:'hb'}))]};return renderMol(mm,{fs:clamp(L*.72,9,20),bw:clamp(L/12,1.2,2.4)});})()};
+}
+
+/* ================= Ebene 3: Zugrichtung ================= */
+const Z={dir:'par',f:0,picks:new Set(),rev:0};
+function zugScene(o){
+  const L=o.L||17,rows=o.rows||5,ncol=o.ncol||16,x0=o.x0??-10,y0=o.y0??150;
+  const breaks=[[6],[12],[3],[9],[13],[5]];
+  const base=hbChains({L,rows,ncol,y0,x0,breaks,hb:true});
+  const f=o.f||0,dir=o.dir;
+  const cx=570,cy=y0+(rows-1)*3.75*L/2;
+  // Verformung (überhöht dargestellt)
+  const m={atoms:{},bonds:[],under:[]};
+  for(const id in base.m.atoms){const a=base.m.atoms[id];const r=+id.slice(1).split('_')[0];
+    let [x,y]=a.p;
+    if(dir==='par'){x=cx+(x-cx)*(1+.035*f);}
+    else{let dy=(r-(rows-1)/2)*f*.9*L; if(f>.8&&r>=Math.ceil(rows/2)&&x>360&&x<820)dy+=(f-.8)*5*L*sstep(360,470,x)*(1-sstep(710,820,x)); y=y+dy;}
+    m.atoms[id]={...a,p:[x,y]};}
+  const loadCol=f>0?`rgb(${Math.round(lerp(243,242,f))},${Math.round(lerp(243,194,f))},${Math.round(lerp(241,48,f))})`:C.ink;
+  for(const b of base.m.bonds)m.bonds.push(dir==='par'&&f>0?{...b,c:loadCol,w:clamp(L/12,1.2,2.4)+f*1.2}:b);
+  // H-Brücken
+  const endsX=[];base.rowsInfo.forEach((ri,r)=>ri.ends.forEach(p=>endsX.push([r,p[0]])));
+  for(const h of base.hbs){
+    const Hp=m.atoms[h.H].p,Op=m.atoms[h.O].p,dist=Math.hypot(Hp[0]-Op[0],Hp[1]-Op[1]);
+    let st={a:h.H,b:h.O,st:'hb'};
+    if(dir==='quer'&&f>0){st.w=2.2+f*1.2;if(dist>2.6*L)st.op=.12;}
+    if(dir==='par'&&f>0){const near=endsX.some(([r,x])=>(r===h.r||r===h.r+1)&&Math.abs(x-(cx+(Hp[0]-cx)/(1+.035*f)))<2.2*4.5*L);if(near)st.w=2.2+f*2.4;}
+    m.bonds.push(st);
+  }
+  let s=renderMol(m,{fs:clamp(L*.72,9,20),bw:clamp(L/12,1.2,2.4)});
+  if(!o.static){
+    const top=y0-2.6*L,bot=y0+(rows-1)*3.75*L+1.6*L+(dir==='quer'?f*(rows-1)/2*.9*L+(f>.8?(f-.8)*5*L:0):0);
+    if(dir==='par'){const len=40+f*90;
+      s+=straightArrow([60,cy-12],[60-len,cy-12],C.load,5)+straightArrow([1080,cy-12],[1080+len,cy-12],C.load,5);
+      s+=`<rect x="0" y="${f1(top)}" width="26" height="${f1(bot-top)}" fill="${C.soft}" opacity=".25"/><rect x="1114" y="${f1(top)}" width="26" height="${f1(bot-top)}" fill="${C.soft}" opacity=".25"/>`;
+    }else{const len=30+f*60;
+      s+=straightArrow([570,top+8],[570,top+8-len],C.load,5)+straightArrow([570,bot-8],[570,bot-8+len],C.load,5);}
+    s+=straightArrow([380,650],[760,650],C.ink,2,true)+txt(570,676,'Faserachse',{fs:15,c:C.soft});
+  }
+  return {svg:s};
+}
+function zugRender(){
+  const s=zugScene({f:Z.f,dir:Z.dir,y0:Z.dir==='quer'?170:190});
+  svgA.innerHTML=s.svg;svgB.innerHTML='';
+  let t='';
+  if(Z.f>.8&&Z.dir==='quer')t+=txt(570,48,'lokal weichen Ketten auseinander – Zusammenhalt nur zwischenmolekular',{fs:17,c:C.load});
+  if(Z.f>.05&&Z.dir==='par')t+=txt(570,48,'Last läuft über kovalente Bindungen im Rückgrat · an Kettenenden über Nachbarketten',{fs:17,c:C.load});
+  svgTop.innerHTML=t+txt(1120,28,'Verformung stark überhöht',{fs:14,c:C.soft,a:'end'});
+}
+
+/* ================= Ebene 4: Aufprall ================= */
+let impT=0,impSub=0;
+function impactSVG(t){
+  const cx=570,cy=190,R=50+400*t,A=16*t,W=60+620*sstep(0,.7,t);
+  const bump=r=>r<R?Math.pow(1-r/R,2):0;
+  const disp=(x,y,k)=>{const r=Math.hypot(x-cx,y-cy);const b=bump(r)*A;
+    if(k==='v')return [-(x-cx)/Math.max(r,1)*b*1.4,0];return [0,-(y-cy)/Math.max(r,1)*b*1.4];};
+  const hl=(V,H,pl,g)=>{let s='';
+    const i0=Math.floor(g.nx/2),j0=Math.floor(g.ny/2);
+    const segH=H[j0].filter(p=>Math.abs(p[0]-cx)<W),segV=V[i0].filter(p=>Math.abs(p[1]-cy)<W);
+    s+=`<path d="${pl(segH)}" stroke="${C.load}" stroke-width="20" fill="none" opacity=".85"/><path d="${pl(segV)}" stroke="${C.load}" stroke-width="20" fill="none" opacity=".85"/>`;
+    for(const dj of [-1,1]){const seg=H[j0+dj].filter(p=>Math.abs(p[0]-cx)<W*.55);if(seg.length>1)s+=`<path d="${pl(seg)}" stroke="${C.load}" stroke-width="12" fill="none" opacity=".45"/>`;
+      const sv=V[i0+dj].filter(p=>Math.abs(p[1]-cy)<W*.55);if(sv.length>1)s+=`<path d="${pl(sv)}" stroke="${C.load}" stroke-width="12" fill="none" opacity=".45"/>`;}
+    return s;};
+  let s=`<clipPath id="ctop"><rect x="20" y="20" width="1100" height="360" rx="14"/></clipPath><g clip-path="url(#ctop)">`+
+    weaveSVG({sp:46,w:34,W:1140,H:400,cx,cy,disp,hl})+(t>0?`<circle cx="${cx}" cy="${cy}" r="${f1(12+10*t)}" fill="#333" stroke="#cfcfcd" stroke-width="2"/>`:'')+`</g>`;
+  s+=`<rect x="20" y="20" width="1100" height="360" rx="14" fill="none" stroke="#444" stroke-width="1.5"/>`;
+  s+=txt(40,404,'Draufsicht',{fs:14,c:C.mute,a:'start'})+txt(40,434,'Seitenansicht · mehrere Lagen',{fs:14,c:C.mute,a:'start'});
+  // Seitenansicht
+  const D=110*t,Rs=60+420*t;
+  for(let k=0;k<6;k++){let d='';const yb=470+k*13;
+    for(let x=100;x<=1040;x+=8){const r=Math.abs(x-cx);const y=yb+D*(1-k*.06)*(r<Rs?Math.pow(1-r/Rs,1.6):0);d+=(x===100?'M':'L')+x+','+f1(y);}
+    s+=`<path d="${d}" fill="none" stroke="#9c7d2a" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${k%2?C.aramid:'#e2c25e'}" stroke-width="6" stroke-linecap="round"/>`;}
+  const py=470-34+D;s+=`<path d="M${cx-14},${f1(py-60)} L${cx-14},${f1(py)} Q${cx},${f1(py+22)} ${cx+14},${f1(py)} L${cx+14},${f1(py-60)} Z" fill="#333" stroke="#cfcfcd" stroke-width="2"/>`;
+  s+=txt(cx+30,f1(py-40),'Geschoss (Schema)',{fs:14,c:C.soft,a:'start'});
+  if(t>.15){s+=`<g>${txt(50,60,'Zug entlang der Primärgarne',{fs:17,c:'#fff',a:'start'})}</g>`;}
+  if(t>.35)s+=txt(cx+Rs*.55,f1(470+D*.55+90),'Querverformung: Kegel wächst',{fs:16,c:C.soft});
+  if(t>.55)s+=txt(1090,60,'Kreuzungen koppeln Nachbargarne an',{fs:17,c:'#fff',a:'end'});
+  return s;
+}
+function impRender(){svgA.innerHTML=impactSVG(impT);svgB.innerHTML='';svgTop.innerHTML=txt(1120,690,'Schema · nicht maßstäblich · ohne Leistungsdaten',{fs:13,c:C.mute,a:'end'});}
+function limitsSVG(){
+  let s=`<g transform="translate(40 120) scale(.42)">${bundleSVG({y0:60})}</g>`;
+  s+=`<g transform="translate(650 110)"><clipPath id="cl2"><rect x="0" y="0" width="440" height="250" rx="12"/></clipPath><g clip-path="url(#cl2)">${weaveSVG({W:440,H:250,cx:220,cy:125})}</g><rect x="0" y="0" width="440" height="250" rx="12" fill="none" stroke="#444" stroke-width="1.5"/></g>`;
+  s+=ln([570,90],[570,640],'#444',2,'stroke-dasharray="6 6"')+txt(570,72,'Modellgrenze',{fs:16,c:C.soft});
+  s+=txt(300,80,'Molekül · Faser',{fs:22})+txt(870,80,'Gewebe · Weste',{fs:22});
+  const L1=['Ketten ausgerichtet','kovalentes Rückgrat','H-Brücken zwischen Ketten','→ zugfest längs, schwächer quer'];
+  const L2=['Garne, Bindung, Kreuzungen','Reibung, Garnauszug','Lagen, Verformungskegel','→ Verhalten beim Aufprall'];
+  L1.forEach((t,i)=>{s+=txt(70,430+i*42,t,{fs:20,a:'start',c:i===3?C.load:C.ink});});
+  L2.forEach((t,i)=>{s+=txt(650,430+i*42,t,{fs:20,a:'start',c:i===3?C.load:C.ink});});
+  s+=straightArrow([480,520],[640,520],C.soft,2)+txt(560,505,'notwendig,',{fs:15,c:C.soft})+txt(560,550,'nicht hinreichend',{fs:15,c:C.soft});
+  return s;
+}
+
+/* ================= Ebenen & Schiene ================= */
+const LV=[
+ {name:'Hineinzoomen',tag:'Weste → Gewebe → Garn → Ketten'},
+ {name:'Synthese',tag:'Molekülzoom · Ebene 1 · Synthese'},
+ {name:'Struktur',tag:'Molekülzoom · Ebene 2 · Struktur → Eigenschaft'},
+ {name:'Zugrichtung',tag:'Molekülzoom · Ebene 3 · Zugrichtung'},
+ {name:'Sicherheit',tag:'Sicherheit · zurück zur Weste'}];
+let lvl=0,zoomZ=0;
+function railHTML(){
+  if(lvl===0)return `<div class="lvl">Einstieg</div><h2>Von der Weste ins Molekül</h2>
+    <p>Bei jedem Zoomschritt wird die Struktur feiner – bis die einzelnen Ketten sichtbar sind.</p>
+    <div class="terms"><span class="term">Gewebe</span><span class="term">Garn</span><span class="term">Filament</span><span class="term l">Faserachse</span></div>
+    <input type="range" class="slider" id="zSl" min="0" max="3" step="0.01" value="${zoomZ}"><div class="sl-lab"><span>Weste</span><span>Gewebe</span><span>Garn</span><span>Ketten</span></div>
+    <div class="ctrls"><button class="c pri" id="zPlay">▶ Zoom abspielen</button><button class="c" id="zBack">Zurück zur Weste</button></div>
+    <p style="margin-top:auto;font-size:15px;color:#9a9a98">Leitfrage im Blick: Was davon erklärt die Molekülebene – und was nicht?</p>`;
+  if(lvl===1){const s=SYN[synStep];
+    let h=`<div class="lvl">Ebene 1 · Synthese · Schritt ${synStep+1}/9</div><h2>${s.t}</h2><p>${s.p}</p><div class="terms">${s.terms.map(t=>`<span class="term ${t[1]}">${t[0]}</span>`).join('')}</div>`;
+    if(s.ctrl==='grow')h+=`<div class="ctrls"><button class="c pri" id="gAdd">+ Baustein anknüpfen</button><button class="c" id="gCap">Ende mit monofunktionellem Baustein</button><button class="c" id="gRes">Zurücksetzen</button></div>`;
+    if(synStep>=2&&synStep<=6)h+=`<div class="ctrls"><button class="c" id="mRep">Pfeile erneut zeigen</button></div>`;
+    h+=`<div class="nav2"><button class="c" id="sPrev">◀ zurück</button><button class="c pri" id="sNext">weiter ▶</button></div>`;
+    h+=`<div id="steps">${SYN.map((x,i)=>`<div class="st ${i===synStep?'on':i<synStep?'done':''}" data-s="${i}"><i>${i+1}</i>${x.t}</div>`).join('')}</div>`;
+    return h;}
+  if(lvl===2){
+    const subs=[['a','Para-Verknüpfung'],['b','Mesomerie der Amidgruppe'],['c','Wasserstoffbrücken']];
+    const T=[
+      ['Gestreckte Kette','Jeder Ring ist in 1,4-Stellung (para) verknüpft: Die Bindungen zeigen in entgegengesetzte Richtungen – die Kette verläuft gestreckt.',[['para (1,4)','a'],['starrer Ring','']]],
+      ['Mesomerie der Amidgruppe',strB===0?'Das freie Elektronenpaar am N ist mit der C=O-Bindung konjugiert.':strB===1?'Zwei Grenzstrukturen, verbunden durch einen Mesomeriepfeil – kein Gleichgewicht.':'C–N hat partiellen Doppelbindungscharakter: Die Amidgruppe ist planar, die Rotation um C–N ist gehemmt.',[['Grenzstrukturen',''],['↔ Mesomeriepfeil','a'],['partielle Doppelbindung','n']]],
+      ['Zusammenhalt zwischen Ketten','N–H einer Kette bildet eine Wasserstoffbrücke zum Carbonyl-O der Nachbarkette. Entlang der Kette: Atombindungen.',[['N–H···O=C','h'],['kovalent vs. zwischenmolekular','']]]][strSub];
+    let h=`<div class="lvl">Ebene 2 · Struktur → Eigenschaft</div><div class="ctrls">${subs.map((x,i)=>`<button class="c ${i===strSub?'on':''} ${i>strUnlocked?'lock':''}" data-sub="${i}" ${i>strUnlocked?'disabled':''}>(${x[0]}) ${x[1]}</button>`).join('')}</div>
+      <h2>${T[0]}</h2><p>${T[1]}</p><div class="terms">${T[2].map(t=>`<span class="term ${t[1]}">${t[0]}</span>`).join('')}</div>`;
+    if(strSub===0)h+=`<div class="ctrls"><button class="c ${metaOn?'on':''}" id="metaT">Vergleich: meta-Verknüpfung</button></div>`;
+    if(strSub===1)h+=`<div class="ctrls">${['Pfeile','Grenzstruktur 2','Folge: planar'].map((x,i)=>`<button class="c ${strB===i?'on':''}" data-b="${i}">${x}</button>`).join('')}</div>`;
+    if(strSub===2)h+=`<div class="ctrls"><button class="c ${hbOn?'on':''}" id="hbT">Wasserstoffbrücken ${hbOn?'ein':'aus'}</button></div>`;
+    h+=`<div class="nav2"><button class="c" id="sPrev">◀ zurück</button><button class="c pri" id="sNext">${strSub===2?'weiter zu Ebene 3 ▶':'nächste Stufe freischalten ▶'}</button></div>`;
+    return h;}
+  if(lvl===3){
+    const opts=[['A','Längs werden die Atombindungen im Rückgrat belastet.',1],['B','Längs werden vor allem Wasserstoffbrücken belastet.',0],['C','Die Ketten liegen parallel zur Faserachse.',1],['D','Die Zugrichtung spielt keine Rolle.',0]];
+    let h=`<div class="lvl">Ebene 3 · Transfer</div><h2>Längs oder quer?</h2>
+      <div class="ctrls"><button class="c ${Z.dir==='par'?'on':''}" id="dPar">Zug ∥ Faserachse</button><button class="c ${Z.dir==='quer'?'on':''}" id="dQuer">Zug ⟂ Faserachse</button></div>
+      <input type="range" class="slider" id="fSl" min="0" max="1" step="0.01" value="${Z.f}"><div class="sl-lab"><span>keine Last</span><span>hohe Last (qualitativ)</span></div>`;
+    if(Z.rev===0){h+=`<p style="margin-top:10px"><b>Vorhersage:</b> Warum ist die Faser längs besonders zugfest? Markiert, was der Kurs vermutet.</p>`+
+      opts.map(o=>`<button class="c opt ${Z.picks.has(o[0])?'pick':''}" data-o="${o[0]}">${o[0]} · ${o[1]}</button>`).join('');}
+    else{h+=`<div class="terms" style="margin-top:12px">`+opts.map(o=>`<span class="term" title="${o[1]}" style="border-color:${o[2]?'var(--Cl)':'var(--O)'};color:${o[2]?'var(--Cl)':'var(--O)'};${Z.picks.has(o[0])?'background:#1c1c1c':''}">${o[0]} ${o[2]?'✓':'✗'}${Z.picks.has(o[0])?' · Kurs':''}</span>`).join('')+`</div>`;
+      const R=[['1 · Kettenausrichtung','Die Ketten liegen parallel zur Faserachse.'],['2 · Rückgrat','Längs trägt die Last über Atombindungen; Ringe und planare Amidgruppen halten die Kette gestreckt.'],['3 · Zwischen den Ketten','Ketten sind endlich: An den Enden übertragen H-Brücken die Last auf Nachbarketten. Quer trägt nur dieser schwächere Zusammenhalt.']];
+      h+=R.slice(0,Z.rev).map(r=>`<div class="reveal"><b>${r[0]}</b>${r[1]}</div>`).join('');}
+    h+=`<div class="nav2"><button class="c" id="sPrev">◀ zurück</button><button class="c pri" id="sNext">${Z.rev===0?'Auflösen ▶':Z.rev<3?'nächster Faktor ▶':'weiter zu Ebene 4 ▶'}</button></div>`;
+    return h;}
+  if(lvl===4){
+    const subs=['Herauszoomen','Aufprall im Gewebe','Modellgrenze'];
+    let h=`<div class="lvl">Ebene 4 · Zurück zum Aufprall</div><div class="ctrls">${subs.map((x,i)=>`<button class="c ${i===impSub?'on':''}" data-imp="${i}">${x}</button>`).join('')}</div>`;
+    if(impSub===0)h+=`<h2>Vom Molekül zur Weste</h2><p>Die Kette ist nur die unterste Ebene. Beim Aufprall wirken Garne und Gewebe als Ganzes.</p><div class="ctrls"><button class="c pri" id="zOut">▶ Herauszoomen</button></div>`;
+    if(impSub===1)h+=`<h2>Aufprall im Gewebe</h2><p>Die getroffenen Garne werden gestreckt; die Verformung breitet sich über Kreuzungspunkte und Lagen aus.</p>
+      <div class="terms"><span class="term l">Primärgarne</span><span class="term">Kreuzungspunkte</span><span class="term">Reibung</span><span class="term">Lagen</span></div>
+      <input type="range" class="slider" id="iSl" min="0" max="1" step="0.01" value="${impT}"><div class="sl-lab"><span>Kontakt</span><span>später (qualitativ)</span></div>
+      <div class="ctrls"><button class="c pri" id="iPlay">▶ Ablauf</button><button class="c" id="iRes">Zurücksetzen</button></div>`;
+    if(impSub===2)h+=`<h2>Was das Modell leistet</h2><div class="two"><div><h4 style="color:var(--Cl)">erklärt</h4>Zugfestigkeit der Faser längs; geringer Querzusammenhalt</div><div><h4 style="color:var(--O)">erklärt allein nicht</h4>Verhalten der Weste: Gewebe, Lagen, Verformung</div></div>
+      <p style="margin-top:14px">Fazit zur Leitfrage: Der molekulare Aufbau ist eine notwendige, aber keine hinreichende Erklärung für den Schutz.</p>`;
+    h+=`<div class="nav2"><button class="c" id="sPrev">◀ zurück</button><button class="c pri" id="sNext" ${impSub===2?'disabled':''}>weiter ▶</button></div>`;
+    return h;}
+}
+function bindRail(){
+  const on=(id,ev,fn)=>{const e=$(id);if(e)e.addEventListener(ev,fn);};
+  $$('#rail button').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
+  on('#sNext','click',next);on('#sPrev','click',prev);
+  on('#zSl','input',e=>{cancelAnimationFrame(raf);zoomZ=+e.target.value;zoomRender(zoomZ);});
+  on('#zPlay','click',()=>{const z0=zoomZ>=2.99?0:zoomZ;anim((3-z0)*1500,t=>{zoomZ=lerp(z0,3,t);zoomRender(zoomZ);const s=$('#zSl');if(s)s.value=zoomZ;});});
+  on('#zBack','click',()=>{const z0=zoomZ;anim(z0*700,t=>{zoomZ=lerp(z0,0,t);zoomRender(zoomZ);const s=$('#zSl');if(s)s.value=zoomZ;});});
+  $$('#steps .st').forEach(e=>e.addEventListener('click',()=>{const p=synStep;synStep=+e.dataset.s;synShow(synStep,p);refreshRail();}));
+  on('#gAdd','click',gAdd);on('#gCap','click',gCap);on('#gRes','click',()=>{gReset();lastMol=null;gRender(false);});
+  on('#mRep','click',()=>{const s=mechState(synStep+1);svgTop.innerHTML='';requestAnimationFrame(()=>svgTop.innerHTML=s.top+s.arrows);});
+  updGrowBtns();
+  $$('[data-sub]').forEach(b=>b.addEventListener('click',()=>{strSub=+b.dataset.sub;strShow();}));
+  on('#metaT','click',()=>{metaOn=!metaOn;strShow();});
+  $$('[data-b]').forEach(b=>b.addEventListener('click',()=>{strB=+b.dataset.b;strShow();}));
+  on('#hbT','click',()=>{hbOn=!hbOn;strShow();});
+  on('#dPar','click',()=>{Z.dir='par';zugRender();refreshRail();});
+  on('#dQuer','click',()=>{Z.dir='quer';zugRender();refreshRail();});
+  on('#fSl','input',e=>{Z.f=+e.target.value;zugRender();});
+  $$('[data-o]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.o;Z.picks.has(k)?Z.picks.delete(k):Z.picks.add(k);refreshRail();}));
+  $$('[data-imp]').forEach(b=>b.addEventListener('click',()=>{impSub=+b.dataset.imp;impShow();}));
+  on('#zOut','click',zoomOut);
+  on('#iSl','input',e=>{cancelAnimationFrame(raf);impT=+e.target.value;impRender();});
+  on('#iPlay','click',()=>{const t0=impT>=.99?0:impT;anim((1-t0)*4200,t=>{impT=lerp(t0,1,t);impRender();const s=$('#iSl');if(s)s.value=impT;});});
+  on('#iRes','click',()=>{cancelAnimationFrame(raf);impT=0;impRender();const s=$('#iSl');if(s)s.value=0;});
+}
+function refreshRail(){$('#rail').innerHTML=railHTML();bindRail();updNotes();}
+function strShow(){
+  $('#lensNote').textContent=strSub===1?'Ar′, Ar: Ringe der Kette':'freie Elektronenpaare in Kettenansichten nicht gezeichnet';
+  const html=strSub===0?strA():strSub===1?strBsvg():strCsvg();
+  cancelAnimationFrame(raf);crossTo(html);refreshRail();
+}
+function zoomOut(){svgTop.innerHTML='';zoomCache=null;anim(2600,t=>zoomRender(lerp(3,0.95,ease(t))),()=>{svgTop.innerHTML=txt(570,660,'Gewebe: hier beginnt das Aufprallverhalten',{fs:20,c:'#fff'});});}
+function impShow(){
+  cancelAnimationFrame(raf);svgB.innerHTML='';svgA.style.opacity=1;
+  if(impSub===0){$('#lensNote').textContent='Schema';zoomOut();}
+  if(impSub===1){$('#lensNote').textContent='';impRender();}
+  if(impSub===2){$('#lensNote').textContent='Schema';crossTo(limitsSVG());}
+  refreshRail();
+}
+function showLevel(l){
+  cancelAnimationFrame(raf);lvl=clamp(l,0,4);lastMol=null;history.replaceState(null,'','#'+lvl);
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.l===lvl));
+  $('#lensTag').textContent=LV[lvl].tag;svgTop.innerHTML='';svgB.innerHTML='';svgA.style.opacity=1;$('#lensNote').textContent='';
+  if(lvl===0){zoomCache=null;zoomRender(zoomZ);}
+  if(lvl===1){synShow(synStep,-1);}
+  if(lvl===2){strShow();return;}
+  if(lvl===3){zugRender();$('#lensNote').textContent='Schema · Kettenenden versetzt';}
+  if(lvl===4){impShow();return;}
+  refreshRail();
+}
+function next(){
+  if(lvl===0){if(zoomZ<2.99){$('#zPlay').click();return;}showLevel(1);return;}
+  if(lvl===1){if(synStep<8){const p=synStep;synStep++;synShow(synStep,p);refreshRail();}else showLevel(2);return;}
+  if(lvl===2){if(strSub===1&&strB<2){strB++;strShow();return;}if(strSub<2){strSub++;strUnlocked=Math.max(strUnlocked,strSub);strShow();}else showLevel(3);return;}
+  if(lvl===3){if(Z.rev<3){Z.rev++;refreshRail();}else showLevel(4);return;}
+  if(lvl===4){if(impSub<2){impSub++;impShow();}}
+}
+function prev(){
+  if(lvl===0)return;
+  if(lvl===1){if(synStep>0){const p=synStep;synStep--;synShow(synStep,p);refreshRail();}else showLevel(0);return;}
+  if(lvl===2){if(strSub===1&&strB>0){strB--;strShow();return;}if(strSub>0){strSub--;strShow();}else showLevel(1);return;}
+  if(lvl===3){if(Z.rev>0){Z.rev--;refreshRail();}else showLevel(2);return;}
+  if(lvl===4){if(impSub>0){impSub--;impShow();}else showLevel(3);}
+}
+
+/* ================= Notizen (Kurzfassung des Sprechskripts) ================= */
+function noteText(){
+  if(lvl===0)return '<b>Einstieg.</b> Zoom per Regler. Leitfrage nennen; darauf hinweisen, dass wir am Ende wieder herauszoomen.';
+  if(lvl===1)return ['<b>Monomere.</b> Je zwei funktionelle Gruppen. N mit freiem Elektronenpaar, Carbonyl-C durch O und Cl positiv polarisiert.',
+   '<b>Reaktionsstelle.</b> Ar′/Ar als Platzhalter. δ+ am C, δ− am O. Nukleophil/Elektrophil benennen.',
+   '<b>Angriff.</b> Pfeil 1: Elektronenpaar N → C. Pfeil 2: π-Elektronenpaar C=O → O. Pfeile starten immer an Elektronen.',
+   '<b>Zwischenprodukt.</b> Ladungen prüfen: N vier Bindungen → +; O eine Bindung, drei Paare → −. C tetraedrisch.',
+   '<b>Eliminierung.</b> O⁻ bildet C=O zurück; Cl⁻ tritt aus (schwache Base, gute Abgangsgruppe). Name: nukleophile Acylsubstitution.',
+   '<b>Deprotonierung.</b> Base B nimmt H⁺ auf; N wird neutral. Im Prozess: Lösungsmittel/Säurefänger. Formal: HCl.',
+   '<b>Bilanz.</b> Kondensation: Kleines Molekül (HCl) wird formal abgespalten.',
+   '<b>Kette.</b> „+ Baustein“ mehrmals klicken; dann „monofunktionell“ zeigen: Kettenabbruch. Frage an den Kurs: Warum braucht man exakt äquimolare Mengen?',
+   '<b>Wiederholungseinheit.</b> Bindungen durch die Klammern, Index n. 2n HCl bei Vernachlässigung der Endgruppen.'][synStep];
+  if(lvl===2)return ['<b>(a) Para.</b> 1,4-Verknüpfung → Bindungsrichtungen 180° → gestreckt. Optional meta-Vergleich (Nomex-Prinzip) nur als Schema.',
+   '<b>(b) Mesomerie.</b> Pfeile von Elektronenpaaren. Mesomeriepfeil ↔ ≠ Gleichgewichtspfeil ⇌. Grenzstrukturen existieren nicht einzeln.',
+   '<b>(c) H-Brücken.</b> gepunktet = zwischenmolekular; durchgezogen = kovalent. Ketten bilden H-Brücken-Schichten (Northolt).'][strSub];
+  if(lvl===3)return Z.rev===0?'<b>Vorhersage.</b> Erst Kurs tippen lassen (A–D anklicken), dann Regler längs/quer vorführen. Keine Zahlen nennen.':'<b>Auflösung.</b> Drei Faktoren nacheinander. Betonen: Kettenenden – Lastübertragung braucht zwischenmolekulare Kräfte, längs aber verteilt über viele Kontakte.';
+  return ['<b>Herauszoomen.</b> Zurück auf die Gewebe-Ebene.','<b>Aufprall.</b> Regler langsam ziehen. Primärgarne, Kreuzungen, Kegel, Lagen. Ausdrücklich: Schema ohne Werte; nicht „alle H-Brücken reißen“.','<b>Modellgrenze.</b> Notwendig, aber nicht hinreichend. Leitfrage beantworten.'][impSub];
+}
+function updNotes(){$('#notes').innerHTML=noteText();}
+
+/* ================= Steuerung ================= */
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+$$('#tabs button').forEach(b=>b.addEventListener('click',()=>showLevel(+b.dataset.l)));
+function setReduced(v){S.reduced=v;document.body.classList.toggle('reduced',v);$('#bMotion').textContent='Bewegung: '+(v?'reduziert':'normal');}
+$('#bMotion').onclick=()=>setReduced(!S.reduced);
+$('#bNotes').onclick=()=>$('#notes').classList.toggle('show');
+$('#bSrc').onclick=()=>$('#src').classList.add('show');$('#srcX').onclick=()=>$('#src').classList.remove('show');
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
+  const k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev();}
+  else if(k>='0'&&k<='4')showLevel(+k);
+  else if(k===' '){e.preventDefault();const b=$('#rail .pri:not(:disabled)');if(b)b.click();}
+  else if(k==='n'||k==='N')$('#notes').classList.toggle('show');
+  else if(k==='q'||k==='Q')$('#src').classList.toggle('show');
+  else if(k==='Escape')$('#src').classList.remove('show');
+  else if(k==='m'||k==='M')setReduced(!S.reduced);
+  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
+});
+let tx0=null;document.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{if(tx0==null||e.target.tagName==='INPUT')return;const d=e.changedTouches[0].clientX-tx0;tx0=null;if(Math.abs(d)>80)d<0?next():prev();},{passive:true});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)setReduced(true);
+showLevel(clamp(parseInt(location.hash.slice(1))||0,0,4));
+</script>
+</body>
+</html>
