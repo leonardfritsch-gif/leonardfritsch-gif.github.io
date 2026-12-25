@@ -1,16 +1,16 @@
-# Kevlar und Sicherheit – Sprechskript (ca. 9 Minuten)
+# Kevlar und Sicherheit – Sprechskript (ca. 10 Minuten)
 
 **Leitfrage:** Wie erklärt der molekulare Aufbau von PPTA die hohe Zugfestigkeit der Faser – und was erklärt er beim Aufprall nicht?
 
-Die Präsentation folgt den fünf Kapiteln des TED-Ed-Videos *What is kevlar, and why is it so strong?* (https://www.youtube.com/watch?v=HsaSaYcnTKg). Es gibt zwölf Schritte. An drei Stellen vereinfacht das Video stark; dort steht unter **Genauer als das Video**, was chemisch richtig ist.
+Die Präsentation folgt den fünf Kapiteln des TED-Ed-Videos *What is kevlar, and why is it so strong?* (https://www.youtube.com/watch?v=HsaSaYcnTKg). Es gibt dreizehn Schritte. An drei Stellen vereinfacht das Video stark; dort steht unter **Genauer als das Video**, was chemisch richtig ist.
 
 | Kapitel | Im Video | Schritte | Zeit (geschätzt) |
 |---|---|---|---|
 | 1 Die Weste | 0:00 | 1 | 1 min |
 | 2 Die Erfindung | 0:51 | 2 | 1 min |
 | 3 Das Molekül | 1:48 | 3–6 | 3 min |
-| 4 Die Stärke | 2:38 | 7–10 | 3 min |
-| 5 Einsatz und Grenzen | 4:10 | 11–12 | 1 min |
+| 4 Die Stärke | 2:38 | 7–11 | 4 min |
+| 5 Einsatz und Grenzen | 4:10 | 12–13 | 1 min |
 
 **Tasten:** → / ← Schritt · 1–5 Kapitel · Leertaste heller Knopf · P Referentenansicht mit diesem Skript · L heller Modus für den Beamer · V Formel/3D · Q Quellen · F Vollbild.
 
@@ -90,15 +90,28 @@ Hintergrund: Kwoleks erste ungewöhnliche Lösung enthielt noch ein verwandtes a
 
 > „Beim Aufprall werden zuerst die getroffenen Garne gespannt, orange heißt stärker gespannt. Über die Kreuzungen ziehen sie die Nachbargarne mit, und mehrere Lagen arbeiten zusammen. So verteilt sich die Belastung auf eine größere Fläche.“
 
-**Genauer als das Video:** Das Video erklärt den Aufprall vor allem mit Ketten, die sich an ihren Wasserstoffbrücken festhalten. Das reicht nicht. Entscheidend ist auch das Gewebe: Garne, Kreuzungen, Reibung und Lagen. Es reißen nicht einfach alle Wasserstoffbrücken. Die Animation ist eine vereinfachte Rechnung ohne echte Messwerte.
+Die Animation ist eine vereinfachte Rechnung ohne echte Messwerte.
+
+<!-- @11 -->
+> „Was passiert dabei in den Ketten? Das Garn wird ruckartig gezogen, und dieser Zug läuft als Welle durch die Ketten.“
+
+**Aktion:** „Abspielen“ klicken oder den Regler langsam ziehen.
+
+> „Gelb und orange heißt: Hier tragen die **Atombindungen** im Rückgrat viel Zug. Jede Kette hört aber irgendwo auf. An diesen Kettenenden geben die **Wasserstoffbrücken** den Zug an die Nachbarketten weiter. Dort verschieben sich die Ketten etwas, und einzelne Brücken lösen sich.
+> Die Energie steckt dann in gedehnten Bindungen und in stärkeren Schwingungen, also am Ende auch in Wärme.
+> Wird die Last zu groß, reißt eine Atombindung in einer Kette. Die Nachbarketten müssen dann mehr tragen.“
+
+**Genauer als das Video:** Das Video erklärt den Aufprall vor allem mit Ketten, die sich an ihren Wasserstoffbrücken festhalten. Es reißen aber nicht einfach alle Wasserstoffbrücken. Längs tragen die Atombindungen, und in der Weste zählt zusätzlich das Gewebe.
+
+Hintergrund: Computersimulationen von PPTA-Kristallen zeigen beide Wege des Versagens. Sind die Kettenenden zufällig verteilt, reißen Atombindungen im Rückgrat. Liegen viele Kettenenden an derselben Stelle, lösen sich dort Wasserstoffbrücken und die Ketten gleiten auseinander (Mercer et al., Quelle 9). Unsere Animation ist nur ein Federmodell: Ringe als Punkte, Bindungen als Federn. Dehnung und Zeit sind überhöht und keine Messwerte.
 
 ## Kapitel 5 · Einsatz und Grenzen
 
-<!-- @11 -->
+<!-- @12 -->
 > „Leicht und zugfest, das ist nicht nur für Westen gut: Kevlar steckt in Reifen, Helmen, Kajaks, Lautsprechern und in der Raumfahrt.
 > Es hat aber Grenzen. **UV-Licht** kann Bindungen in den Ketten spalten, dann wird die Faser schwächer. Starke **Säuren und Basen** greifen die Amidgruppe an. Und auch wenn die Weste hält, spürt man den Stoß.“
 
-<!-- @12 -->
+<!-- @13 -->
 > „Zurück zur Leitfrage. Das **Molekül** erklärt, warum die Faser so zugfest ist: gestreckte, parallele Ketten mit starken Atombindungen und vielen Wasserstoffbrücken dazwischen.
 > Es erklärt aber nicht allein, warum die **Weste** schützt. Dafür braucht es auch das Gewebe, das die Belastung verteilt.
 > Und Kwoleks ursprüngliches Ziel? In Autoreifen steckt Kevlar heute tatsächlich auch.“
@@ -152,4 +165,5 @@ Hintergrund: Kwoleks erste ungewöhnliche Lösung enthielt noch ein verwandtes a
 6. M. G. Northolt, Eur. Polym. J. 10 (1974) 799.
 7. D. Tanner, J. A. Fitzgerald, B. R. Phillips: *The Kevlar Story*, Adv. Mater. 1 (1989) 151–156. https://doi.org/10.1002/adma.19890010505
 8. B. A. Cheeseman, T. A. Bogetti, Composite Structures 61 (2003) 161–173. https://doi.org/10.1016/S0263-8223(03)00029-1
-9. Y. Xu, H. Zhang, G. Huang, Polymer Testing 128 (2023) 108227. https://doi.org/10.1016/j.polymertesting.2023.108227
+9. B. Mercer, E. Zywicz, P. Papadopoulos: *Molecular dynamics modeling of PPTA crystallite mechanical properties in the presence of defects* (2017). https://www.osti.gov/biblio/1351138
+10. Y. Xu, H. Zhang, G. Huang, Polymer Testing 128 (2023) 108227. https://doi.org/10.1016/j.polymertesting.2023.108227
