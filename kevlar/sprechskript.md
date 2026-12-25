@@ -21,7 +21,7 @@
 
 **Heller Raum:** **L** drücken. Dünne Linien auf Schwarz sind auf schwachen Beamern schlecht zu sehen.
 
-**3D-Modelle:** Mit Ziehen drehen, Doppelklick setzt die Ansicht zurück. In Ebene 1 und 2 steht das 3D-Modell klein neben der Formel; Anklicken vergrößert es. Kann ein Rechner kein 3D, erscheinen automatisch die gezeichneten Schemata.
+**3D-Modelle:** Mit Ziehen drehen, Doppelklick setzt die Ansicht zurück. In Ebene 1 und 2 steht zuerst die Formel; **V** oder der Schalter oben rechts zeigt das 3D-Modell. Kann ein Rechner kein 3D, erscheinen automatisch die gezeichneten Schemata.
 
 **Selbst steuerbar:** Zoom-Regler (Ebene 0), Mechanismus Schritt für Schritt oder als Reaktionsregler im 3D-Modell und Kettenwachstum per Klick (Ebene 1), Stufen (a)–(c) und Verdrehen der C–N-Bindung (Ebene 2), Zugrichtung und Last (Ebene 3), Aufprall und Schnitt durch die Lagen (Ebene 4), UV-Einwirkung (Ebene 5).
 
@@ -81,12 +81,12 @@ Hintergrund (bei Nachfrage): Technisch reagieren die Monomere als Lösungspolyko
 > Pfeil 1: Das freie Elektronenpaar des N bildet die neue C–N-Bindung.
 > Pfeil 2: Gleichzeitig klappt das π-Elektronenpaar der C=O-Bindung zum Sauerstoff. Sonst hätte der C fünf Bindungen.“
 
-**3D-Modell (optional):** Der Angriff erfolgt nicht in der Ebene der Carbonylgruppe, sondern schräg von oben, in einem Winkel von etwa 107° zur C=O-Bindung (Bürgi-Dunitz-Winkel). Dort liegt das leere π*-Orbital, das im Modell als blasse Keule am C angedeutet ist.
+**3D-Modell (optional):** Der Angriff erfolgt nicht in der Ebene der Carbonylgruppe, sondern schräg von oben, in einem Winkel von etwa 107° zur C=O-Bindung (Bürgi-Dunitz-Winkel).
 
 ### Schritt 4 · Tetraedrisches Zwischenprodukt
 <!-- @1.3 -->
 
-> „Jetzt prüfen wir die Ladungen, und zwar über die Formalladung.
+> „Der C hatte schon vorher vier Bindungen, aber nur drei Bindungspartner. Jetzt sind es vier Partner, deshalb wird er tetraedrisch. Prüfen wir die Ladungen über die Formalladung.
 > **N:** vier Bindungen, kein freies Paar → formal 4 statt 5 Valenzelektronen → **N⁺**.
 > **O:** eine Bindung, drei freie Paare → 7 statt 6 → **O⁻**.
 > **C:** vier Bindungen, tetraedrisch, sp³ – deshalb Keil und Strich.
@@ -103,7 +103,7 @@ Hintergrund (bei Nachfrage): Technisch reagieren die Monomere als Lösungspolyko
 <!-- @1.5 -->
 
 > „Am Stickstoff sitzt noch eine positive Ladung. Eine **Base B** nimmt das Proton auf; das Bindungselektronenpaar der N–H-Bindung bleibt am N, und der N wird wieder neutral mit freiem Elektronenpaar.
-> Wer ist B? Im realen Ansatz übernimmt das Reaktionsmedium (amidisches Lösungsmittel bzw. ein zugesetzter Säurefänger) diese Rolle. Formal entstehen dadurch H⁺ und Cl⁻, also HCl.“
+> Wer ist B? Im realen Ansatz bindet das Reaktionsmedium die Säure, zum Beispiel ein zugesetzter Säurefänger. Formal entstehen dadurch H⁺ und Cl⁻, also HCl.“
 
 ### Schritt 7 · Amidbindung und Bilanz
 <!-- @1.6 -->
@@ -243,10 +243,10 @@ Belege für die Mechanismen: Übersichtsartikel von Cheeseman & Bogetti (2003). 
 
 > „Die Amidbindung haben wir in Ebene 1 geknüpft. Kann man sie auch wieder spalten? Ja, durch **Hydrolyse**. Wir sehen uns den alkalischen Fall an.
 > **Angriff:** Das Hydroxid-Ion ist das Nukleophil. Pfeil 1 vom Elektronenpaar des O zum Carbonyl-C, Pfeil 2 vom π-Elektronenpaar zum Sauerstoff.
-> **Zwischenprodukt:** wieder tetraedrisch. Jetzt bricht die C–N-Bindung. Stickstoff ist eine schlechte Abgangsgruppe, deshalb geht er nicht einfach als Amid-Ion ab, sondern übernimmt dabei ein Proton, zum Beispiel aus Wasser.
+> **Zwischenprodukt:** wieder tetraedrisch. Jetzt bricht die C–N-Bindung. Das Anion Ar′–NH⁻ ist eine starke Base und damit eine schlechte Abgangsgruppe, das macht diesen Schritt schwierig. Am Ende trägt der Stickstoff das zusätzliche Proton, und die Carbonsäuregruppe hat ihres abgegeben.
 > **Produkte:** ein Carboxylat und ein Amin. Die Kette ist an dieser Stelle durchtrennt.“
 
-Ladungsbilanz: links −1 (OH⁻), rechts −1 (–COO⁻).
+Ladungsbilanz: links −1 (OH⁻), rechts −1 (–COO⁻). Ob der Stickstoff das Proton beim Austritt oder direkt danach aufnimmt, bleibt offen; Lehrbücher zeichnen meist zuerst den Austritt und dann den Protonenübergang.
 
 **Genau formulieren:** Das ist derselbe Mechanismustyp (Addition–Eliminierung), aber *nicht* die Umkehrung unserer Synthese. Die ging vom Säurechlorid aus und lieferte formal HCl. Hydrolyse ist formal die Umkehrung einer Kondensation unter *Wasserabspaltung*.
 
@@ -270,8 +270,8 @@ Hintergrund (bei Nachfrage): Ein Übersichtsartikel zur Alterung von Aramidgeweb
 > „Zum Schluss seid ihr dran: **Warum wäre eine meta-verknüpfte Faser weniger zugfest?** Eine Minute zu zweit. Nutzt die drei Faktoren aus Ebene 3.“
 
 1. **Form der Kette:** 1,3-Verknüpfung knickt die Kette an jedem Ring. Sie verläuft nicht gestreckt.
-2. **Ordnung:** Geknickte Ketten ordnen sich weniger regelmäßig nebeneinander, das Muster der Wasserstoffbrücken ist weniger gleichmäßig.
-3. **Last:** Zug streckt zuerst die Knicke, statt direkt das Rückgrat in Zugrichtung zu belasten.
+2. **Ausrichtung:** Geknickte Ketten lassen sich schlechter parallel zur Faserachse ausrichten. (Wasserstoffbrücken bilden meta-Aramide auch; der Unterschied liegt zuerst in der Kettenform.)
+3. **Last:** Das Rückgrat liegt nicht durchgehend in Zugrichtung. Zug kann die Knicke zunächst aufbiegen, statt die Atombindungen direkt entlang der Kette zu belasten.
 
 > „So ein meta-Aramid gibt es wirklich: Nomex. Es wird für Hitzeschutzkleidung verwendet. Gleiche funktionelle Gruppen, andere Verknüpfung, anderes Einsatzgebiet.“
 
@@ -283,6 +283,7 @@ Hintergrund (bei Nachfrage): Ein Übersichtsartikel zur Alterung von Aramidgeweb
 - **Warum Säurechlorid und nicht Terephthalsäure?** Die OH-Gruppe einer Carbonsäure ist eine schlechte Abgangsgruppe, und Amine würden die Säure zunächst nur deprotonieren (Salzbildung). Das Acylchlorid ist viel reaktiver, Cl⁻ ist eine gute Abgangsgruppe.
 - **Ist das eine SN2-Reaktion?** Nein. Am Carbonyl-C läuft Addition–Eliminierung über ein tetraedrisches Zwischenprodukt, nicht über einen Rückseitenangriff mit einem einzigen Übergangszustand.
 - **Mesomerie vs. Tautomerie?** Bei Mesomerie verschieben sich nur Elektronen, die Atome bleiben an ihrem Platz. Bei Tautomerie wandert ein Atom (H), und es gibt echte, ineinander umwandelbare Isomere mit Gleichgewichtspfeil.
+- **Läuft die Synthese immer genau in dieser Reihenfolge?** Das Schema zeigt Addition, Austritt von Cl⁻, Deprotonierung. Das ist die übliche Lehrbuchdarstellung. Protonenübergänge sind schnell, das H⁺ kann auch schon am Zwischenprodukt abgegeben werden. Produkt und Bilanz ändern sich dadurch nicht.
 - **Ist Hydrolyse die Rückreaktion der Synthese?** Nicht der hier gezeigten. Mit Wasser bzw. OH⁻ entstehen Carbonsäure bzw. Carboxylat und Amin, kein Säurechlorid.
 - **Woher kommt das 3D-Modell?** Bindungslängen und -winkel sind übliche Lehrbuchwerte, die Verdrehung der Ringe ist schematisch. Kettenlast und Aufprall sind einfache Federmodelle ohne Messwerte.
 - **Warum spinnt man aus Lösung?** PPTA bildet in konzentrierter Schwefelsäure flüssigkristalline (optisch anisotrope) Lösungen, in denen die starren Ketten bereits geordnet liegen; beim Verspinnen wird diese Ordnung in die Faser übernommen (Kwolek, US 3,671,542).
